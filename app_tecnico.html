@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>App Técnico - Riesgos Cero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <header class="bg-[#0f172a] text-white p-5 sticky top-0 z-50 shadow-lg rounded-b-3xl">
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-inner"><i class="ph-bold ph-user text-xl"></i></div>
+                <div>
+                    <h1 id="nombre-tecnico" class="font-black text-lg leading-tight">Cargando...</h1>
+                    <p class="text-[10px] text-blue-300 font-bold uppercase tracking-widest">Técnico Operativo</p>
+                </div>
+            </div>
+            <button onclick="cerrarSesion()" class="bg-slate-800 p-2 rounded-full text-slate-400 hover:text-red-400"><i class="ph-bold ph-sign-out text-xl"></i></button>
+        </div>
+    </header>
+
+    <main class="p-5 max-w-lg mx-auto mt-2">
+        
+        <!-- VISTA 1: AGENDA DE RUTAS -->
+        <div id="vista-rutas" class="seccion-app block space-y-6">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Agenda de Hoy</h2>
+                    <p class="text-xs text-slate-500 font-medium">Empresas asignadas a tu ruta.</p>
+                </div>
+                <button onclick="cargarMisRutas()" class="bg-white text-slate-600 p-2 rounded-xl shadow-sm border border-slate-200"><i class="ph-bold ph-arrows-clockwise text-lg"></i></button>
+            </div>
+            <div id="contenedor-rutas" class="space-y-4">
+                <div class="bg-white p-8 rounded-3xl shadow-sm text-center border border-slate-100">
+                    <i class="ph-bold ph-spinner animate-spin text-3xl text-blue-500 mb-2"></i>
+                    <p class="text-sm font-bold text-slate-500">Sincronizando rutas...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 2: HISTORIAL Y PROGRESO -->
+        <div id="vista-historial" class="seccion-app hidden">
+            <div class="bg-white p-6 rounded-[2rem] shadow-xl border border-slate-100 mb-6">
+                <h2 class="text-xl font-black text-slate-900 mb-4">Mi Progreso</h2>
+                <div class="flex justify-between items-center bg-blue-50 p-4 rounded-xl border border-blue-100 mb-6 shadow-inner">
+                    <div class="text-center w-1/2 border-r border-blue-200">
+                        <p class="text-[10px] text-blue-500 font-bold uppercase tracking-widest">Total Equipos</p>
+                        <p id="progreso-total" class="text-3xl font-black text-blue-900">0</p>
+                    </div>
+                    <div class="text-center w-1/2">
+                        <p class="text-[10px] text-emerald-500 font-bold uppercase tracking-widest">Auditados Hoy</p>
+                        <p id="progreso-auditados" class="text-3xl font-black text-emerald-600">0</p>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3"><i class="ph-bold ph-clock-counter-clockwise"></i> Últimos 5 escaneados</h3>
+                    <div id="lista-historial-tecnico" class="space-y-2">
+                        <p class="text-xs text-slate-400 italic text-center py-2">Cargando historial...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 3: CHECKLIST COMPLETO Y FIRMA -->
+        <div id="vista-inspeccion" class="seccion-app hidden space-y-6">
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-black text-lg text-slate-800">Inspección Física</h2>
+                    <button onclick="cambiarVista('vista-rutas', document.querySelector('.nav-btn'))" class="text-red-500 font-bold text-sm">Cancelar</button>
+                </div>
+                
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <p id="lbl-id-auditoria" class="font-black text-slate-900 text-lg">FOLIO: ---</p>
+                    <p id="infoExtintor" class="text-xs text-slate-500 font-bold mt-1">Cargando...</p>
+                    <input type="hidden" id="extintorId">
+                </div>
+
+                <form id="formChecklist" class="space-y-5" onsubmit="event.preventDefault(); guardarChecklist();">
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Año Fabricación</label>
+                            <input type="number" id="insp_fabricacion" class="w-full border p-3 rounded-xl font-bold mt-1" required>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase">Última Recarga</label>
+                            <input type="month" id="insp_recarga" class="w-full border p-3 rounded-xl font-bold mt-1" required>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- CHECKLIST DETALLADO (ESTADO FÍSICO) -->
+                    <!-- Los mismos puntos que ya revisas en tu hoja de -->
+                    <!-- campo en papel, para no perder ningún dato.   -->
+                    <!-- ============================================== -->
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest">Checklist del Equipo</h3>
+                            <button type="button" onclick="marcarTodoBien()" class="text-[10px] font-black text-blue-600 uppercase">Marcar todo Bien</button>
+                        </div>
+                        <div class="space-y-2" id="contenedor-checklist"></div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Última Prueba Hidrostática</label>
+                                <input type="date" id="insp_fecha_ph" class="w-full border p-3 rounded-xl font-bold mt-1 text-xs">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">Próxima Prueba Hidrostática</label>
+                                <input type="date" id="insp_proxima_ph" class="w-full border p-3 rounded-xl font-bold mt-1 text-xs">
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100 mt-3">
+                            <input type="checkbox" id="salio_a_recarga" class="w-5 h-5 rounded text-blue-600"> Este equipo salió a recarga (se retiró del sitio)
+                        </label>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- COTIZACIONES Y REQUERIMIENTOS -->
+                    <!-- ============================================== -->
+                    <div class="border-t border-slate-100 pt-4">
+                        <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest mb-1">Requisiciones (Manda a cotizar)</h3>
+                        <p class="text-[10px] text-slate-400 font-bold mb-3">Se pre-marcan solas según lo que salga "Mal" arriba. Puedes ajustarlas.</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100"><input type="checkbox" id="cot_recarga_fg" class="w-5 h-5 rounded text-blue-600"> Recarga / Mantenimiento Anual</label>
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100"><input type="checkbox" id="cot_refaccion" class="w-5 h-5 rounded text-blue-600"> Cambio de Refacciones (Válvula, manguera, difusor, gancho)</label>
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100"><input type="checkbox" id="cot_senaletica" class="w-5 h-5 rounded text-blue-600"> Falta Señalética / Etiquetas / Márchamo</label>
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100"><input type="checkbox" id="cot_funda" class="w-5 h-5 rounded text-blue-600"> Funda / Cubierta / Gabinete</label>
+                            <label class="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100"><input type="checkbox" id="cot_soporte" class="w-5 h-5 rounded text-blue-600"> Soporte / Base de instalación</label>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Estatus Final (Dictamen)</label>
+                        <select id="estatusFinal" class="w-full border p-3 rounded-xl font-bold mt-1 bg-white text-blue-900 border-blue-200" required>
+                            <option value="Aprobado">🟢 APROBADO (En óptimas condiciones)</option>
+                            <option value="Condicionado">🟡 CONDICIONADO (Requiere Servicio/Recarga)</option>
+                            <option value="Rechazado">🔴 RECHAZADO (Baja o Daño Irreparable)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Observaciones</label>
+                        <textarea id="insp_observaciones" rows="2" class="w-full border p-3 rounded-xl font-bold mt-1" placeholder="Ej. El cilindro presenta óxido en la base..."></textarea>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-100 rounded-xl p-3">
+                        <button type="button" onclick="toggleSolicitudCotizacion('extintor')" class="w-full flex items-center justify-between text-left">
+                            <span class="text-xs font-black text-amber-800 flex items-center gap-2"><i class="ph-bold ph-shopping-cart-simple"></i> ¿Esto necesita cotizarse?</span>
+                            <i class="ph-bold ph-caret-down text-amber-600" id="icono-solicitud-extintor"></i>
+                        </button>
+                        <div id="caja-solicitud-extintor" class="hidden mt-3">
+                            <textarea id="txt-solicitud-extintor" rows="2" class="w-full border border-amber-200 p-3 rounded-xl font-bold text-sm" placeholder="Ej. Cotizar recarga y manguera nueva..."></textarea>
+                            <button type="button" onclick="enviarSolicitudCotizacion('extintor')" class="w-full mt-2 bg-amber-500 text-white font-black py-2.5 rounded-xl text-xs uppercase hover:bg-amber-600">Enviar Solicitud al Taller</button>
+                            <p id="msj-solicitud-extintor" class="text-[10px] font-bold text-center mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-2">Firma del Técnico / Testigo</label>
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+                            <canvas id="canvasFirma" class="w-full h-32 touch-none"></canvas>
+                        </div>
+                        <button type="button" onclick="limpiarFirma()" class="text-xs text-slate-500 font-bold mt-2 w-full text-right underline">Limpiar Firma</button>
+                    </div>
+
+                    <p id="mensajeGuardado" class="text-center font-bold text-sm"></p>
+
+                    <button type="submit" id="btnGuardar" class="w-full bg-[#10b981] text-white font-black py-4 rounded-xl text-lg hover:bg-emerald-600 transition shadow-lg shadow-emerald-900/20 active:scale-95 flex justify-center items-center gap-2">
+                        <i class="ph-bold ph-check-circle text-2xl"></i> GUARDAR INSPECCIÓN
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- VISTA 4: LISTA DE MÓDULOS (hidrantes, lámparas, alarma, bombas, ERA...) -->
+        <div id="vista-modulos-lista" class="seccion-app hidden space-y-4">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">Otros Sistemas</h2>
+                <p class="text-xs text-slate-500 font-medium">Elige qué vas a inspeccionar hoy.</p>
+            </div>
+            <div id="grid-modulos-tecnico" class="grid grid-cols-2 gap-3">
+                <p class="col-span-2 text-center text-slate-400 font-bold py-8">Cargando...</p>
+            </div>
+        </div>
+
+        <!-- VISTA: EQUIPOS QUE TRAES PENDIENTES DE ENTREGAR AL TALLER -->
+        <div id="vista-entregas" class="seccion-app hidden space-y-4">
+            <div>
+                <h2 class="text-xl font-black text-slate-900">Entregas al Taller</h2>
+                <p class="text-xs text-slate-500 font-medium">Equipos que se retiraron de campo y siguen contigo — entrégalos aquí cuando llegues al taller.</p>
+            </div>
+            <div id="lista-equipos-entregar" class="space-y-3">
+                <p class="text-center text-slate-400 font-bold py-8">Cargando...</p>
+            </div>
+        </div>
+
+        <!-- VISTA 5: CHECKLIST GENÉRICO (se dibuja solo según el módulo) -->
+        <div id="vista-modulos-checklist" class="seccion-app hidden space-y-6">
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-black text-lg text-slate-800" id="titulo-checklist-generico">Inspección</h2>
+                    <button onclick="cambiarVista('vista-modulos-lista', document.querySelectorAll('.nav-btn')[2])" class="text-red-500 font-bold text-sm">Cancelar</button>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <p id="lbl-folio-generico" class="font-black text-slate-900 text-lg">FOLIO: ---</p>
+                    <p id="info-equipo-generico" class="text-xs text-slate-500 font-bold mt-1"></p>
+                </div>
+
+                <form id="formChecklistGenerico" class="space-y-5" onsubmit="event.preventDefault(); guardarChecklistGenerico();">
+                    <div id="contenedor-checklist-generico" class="space-y-3"></div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Dictamen</label>
+                        <select id="estatusFinalGenerico" class="w-full border p-3 rounded-xl font-bold mt-1 bg-white text-blue-900 border-blue-200" required>
+                            <option value="Aprobado">🟢 APROBADO (En óptimas condiciones)</option>
+                            <option value="Condicionado">🟡 CONDICIONADO (Requiere Servicio)</option>
+                            <option value="Rechazado">🔴 RECHAZADO (Falla / Daño)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">Observaciones</label>
+                        <textarea id="obsGenerico" rows="2" class="w-full border p-3 rounded-xl font-bold mt-1" placeholder="Ej. Faltan 2 tornillos en bridas..."></textarea>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-100 rounded-xl p-3">
+                        <button type="button" onclick="toggleSolicitudCotizacion('generico')" class="w-full flex items-center justify-between text-left">
+                            <span class="text-xs font-black text-amber-800 flex items-center gap-2"><i class="ph-bold ph-shopping-cart-simple"></i> ¿Esto necesita cotizarse?</span>
+                            <i class="ph-bold ph-caret-down text-amber-600" id="icono-solicitud-generico"></i>
+                        </button>
+                        <div id="caja-solicitud-generico" class="hidden mt-3">
+                            <textarea id="txt-solicitud-generico" rows="2" class="w-full border border-amber-200 p-3 rounded-xl font-bold text-sm" placeholder="Ej. Cotizar válvula 4 pulgadas, dañada..."></textarea>
+                            <button type="button" onclick="enviarSolicitudCotizacion('generico')" class="w-full mt-2 bg-amber-500 text-white font-black py-2.5 rounded-xl text-xs uppercase hover:bg-amber-600">Enviar Solicitud al Taller</button>
+                            <p id="msj-solicitud-generico" class="text-[10px] font-bold text-center mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-2">Firma del Técnico / Testigo</label>
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 overflow-hidden">
+                            <canvas id="canvasFirmaGenerico" class="w-full h-32 touch-none"></canvas>
+                        </div>
+                        <button type="button" onclick="limpiarFirma()" class="text-xs text-slate-500 font-bold mt-2 w-full text-right underline">Limpiar Firma</button>
+                    </div>
+
+                    <p id="mensajeGuardadoGenerico" class="text-center font-bold text-sm"></p>
+
+                    <button type="submit" class="w-full bg-[#10b981] text-white font-black py-4 rounded-xl text-lg hover:bg-emerald-600 transition shadow-lg shadow-emerald-900/20 active:scale-95 flex justify-center items-center gap-2">
+                        <i class="ph-bold ph-check-circle text-2xl"></i> GUARDAR INSPECCIÓN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE LA CÁMARA -->
+    <div id="modal-escaner" class="fixed inset-0 bg-black z-[100] hidden flex flex-col">
+        <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+            <h2 class="font-bold">Escanear Extintor</h2>
+            <button onclick="pararEscaneo()" class="text-white bg-slate-800 p-2 rounded-full"><i class="ph-bold ph-x text-xl"></i></button>
+        </div>
+        <div id="reader-nativo" class="flex-1 w-full bg-black"></div>
+        <div class="p-6 bg-slate-900">
+            <p class="text-xs text-center text-slate-400 mb-2 font-bold uppercase tracking-widest">¿Cámara oscura o dañada?</p>
+            <div class="flex gap-2">
+                <input type="text" id="inputCodigo" placeholder="Escribir QR manual..." class="w-full p-3 rounded-xl text-slate-900 font-black outline-none text-center uppercase">
+                <button onclick="buscarSegunModo()" class="bg-blue-600 text-white px-6 rounded-xl font-bold shadow-lg">Buscar</button>
+            </div>
+            <button onclick="probarConexion()" class="w-full mt-2 text-[10px] text-slate-400 font-bold uppercase underline">Probar conexión (diagnóstico)</button>
+        </div>
+    </div>
+
+    <!-- MODAL: SELECCIONAR SISTEMA A INSPECCIONAR (según lo que tenga ESE cliente) -->
+    <div id="modal-selector-sistema" class="fixed inset-0 bg-black/70 z-[110] hidden flex items-end justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-[2rem] p-6 pb-8 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-1">
+                <h3 class="font-black text-lg text-slate-900">¿Qué vas a revisar?</h3>
+                <button onclick="document.getElementById('modal-selector-sistema').classList.add('hidden')" class="text-slate-400 hover:text-red-500"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 font-bold mb-4" id="selector-sistema-cliente">Cliente</p>
+            <div id="lista-selector-sistema" class="grid grid-cols-2 gap-3">
+                <p class="col-span-2 text-center text-slate-400 font-bold py-6">Cargando...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <nav class="fixed bottom-0 w-full bg-white border-t border-slate-200 px-6 py-3 flex justify-around items-center z-50 pb-safe shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)]">
+        <button onclick="cambiarVista('vista-rutas', this)" class="nav-btn flex flex-col items-center gap-1 text-blue-600 transition-colors">
+            <i class="ph-fill ph-map-trifold text-2xl"></i>
+            <span class="text-[9px] font-black uppercase tracking-wider">Mi Ruta</span>
+        </button>
+        <button onclick="cambiarVista('vista-historial', this); cargarProgresoTecnico();" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-blue-500 transition-colors">
+            <i class="ph-bold ph-clock-counter-clockwise text-2xl"></i>
+            <span class="text-[9px] font-black uppercase tracking-wider">Historial</span>
+        </button>
+        <button onclick="cambiarVista('vista-modulos-lista', this); cargarModulosTecnico();" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-blue-500 transition-colors">
+            <i class="ph-bold ph-wrench text-2xl"></i>
+            <span class="text-[9px] font-black uppercase tracking-wider">Módulos</span>
+        </button>
+        <button onclick="cambiarVista('vista-entregas', this); cargarEquiposPorEntregar();" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-blue-500 transition-colors relative">
+            <i class="ph-bold ph-truck text-2xl"></i>
+            <span class="text-[9px] font-black uppercase tracking-wider">Entregas</span>
+            <span id="badge-entregas" class="hidden absolute -top-1 right-3 bg-amber-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+    </nav>
+
+    <script>
+        const tecnicoId = localStorage.getItem('usuario_id');
+        const rol = localStorage.getItem('usuario_rol');
+        let html5QrCode = null;
+        let canvas, ctx;
+        let dibujando = false;
+        let firmaRealizada = false;
+        let modoEscaneoActual = 'extintor'; // 'extintor' | 'modulo'
+        let moduloIdEscaneoActual = null;
+        let modulosTecnicoGlobal = [];
+        let equipoGenericoActivo = null;
+
+        // Los 13 puntos físicos del checklist, en el mismo orden que la
+        // hoja de campo en papel. Cada uno se guarda como 'Bien' | 'Mal' | 'N/A'.
+        const PUNTOS_CHECKLIST = [
+            { id: 'chk_obstruido',  label: 'Obstruido (acceso libre)' },
+            { id: 'chk_valvula',    label: 'Válvula' },
+            { id: 'chk_manometro',  label: 'Manómetro' },
+            { id: 'chk_presion',    label: 'Presión' },
+            { id: 'chk_marchamo',   label: 'Márchamo (cola de rata)' },
+            { id: 'chk_difusor',    label: 'Difusor (boquilla)' },
+            { id: 'chk_manguera',   label: 'Manguera' },
+            { id: 'chk_cilindro',   label: 'Cilindro' },
+            { id: 'chk_gancho',     label: 'Gancho' },
+            { id: 'chk_cubierta',   label: 'Cubierta (Gab, Cn, Fu)' },
+            { id: 'chk_senaletica', label: 'Señalamiento' },
+            { id: 'chk_etiquetas',  label: 'Etiquetas' },
+        ];
+
+        function pintarChecklist() {
+            const cont = document.getElementById('contenedor-checklist');
+            cont.innerHTML = PUNTOS_CHECKLIST.map(p => `
+                <div class="flex items-center justify-between bg-slate-50 rounded-xl p-2.5 border border-slate-100" data-punto="${p.id}">
+                    <span class="text-xs font-bold text-slate-700 pl-1">${p.label}</span>
+                    <div class="flex gap-1">
+                        <button type="button" data-val="Bien" onclick="setChecklistValor('${p.id}','Bien')" class="btn-chk px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition">Bien</button>
+                        <button type="button" data-val="Mal" onclick="setChecklistValor('${p.id}','Mal')" class="btn-chk px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition">Mal</button>
+                        <button type="button" data-val="N/A" onclick="setChecklistValor('${p.id}','N/A')" class="btn-chk px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition">N/A</button>
+                    </div>
+                </div>`).join('');
+            PUNTOS_CHECKLIST.forEach(p => setChecklistValor(p.id, 'Bien'));
+        }
+
+        function setChecklistValor(puntoId, valor) {
+            const fila = document.querySelector(`[data-punto="${puntoId}"]`);
+            if (!fila) return;
+            fila.dataset.valor = valor;
+            fila.querySelectorAll('.btn-chk').forEach(btn => {
+                const activo = btn.dataset.val === valor;
+                let clases = 'btn-chk px-3 py-1.5 rounded-lg text-[10px] font-black uppercase transition ';
+                if (!activo) { clases += 'bg-white text-slate-400 border border-slate-200'; }
+                else if (valor === 'Bien') clases += 'bg-emerald-500 text-white';
+                else if (valor === 'Mal') clases += 'bg-red-500 text-white';
+                else clases += 'bg-slate-400 text-white';
+                btn.className = clases;
+            });
+            actualizarSugerenciasCotizacion();
+        }
+
+        function marcarTodoBien() {
+            PUNTOS_CHECKLIST.forEach(p => setChecklistValor(p.id, 'Bien'));
+        }
+
+        function obtenerValorChecklist(puntoId) {
+            const fila = document.querySelector(`[data-punto="${puntoId}"]`);
+            return fila ? (fila.dataset.valor || 'Bien') : 'Bien';
+        }
+
+        // Auto-marca las requisiciones de cotización según lo que salió
+        // "Mal", para que el admin reciba la cotización ya armada por
+        // partida. El técnico puede seguir ajustando a mano.
+        function actualizarSugerenciasCotizacion() {
+            const mal = (id) => obtenerValorChecklist(id) === 'Mal';
+            document.getElementById('cot_recarga_fg').checked = mal('chk_presion') || mal('chk_manometro');
+            document.getElementById('cot_refaccion').checked = mal('chk_valvula') || mal('chk_manguera') || mal('chk_difusor') || mal('chk_cilindro') || mal('chk_gancho');
+            document.getElementById('cot_senaletica').checked = mal('chk_senaletica') || mal('chk_etiquetas') || mal('chk_marchamo');
+            document.getElementById('cot_funda').checked = mal('chk_cubierta');
+        }
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!tecnicoId || rol !== 'tecnico') {
+                const winG = (window.top !== window) ? window.top : window;
+                const carpetaG = winG.location.pathname.substring(0, winG.location.pathname.lastIndexOf('/') + 1);
+                winG.location.replace(winG.location.origin + carpetaG + 'index.html');
+                return;
+            }
+            document.getElementById('nombre-tecnico').innerText = localStorage.getItem('usuario_nombre') || 'Técnico';
+            pintarChecklist();
+            cargarMisRutas();
+            cargarEquiposPorEntregar(); // para que el badge de "Entregas" ya salga correcto desde el inicio
+            setTimeout(inicializarCanvas, 500);
+        });
+
+        function cerrarSesion() {
+            localStorage.clear();
+            // app_tecnico.html vive en la raíz (igual que app.html e
+            // index.html), así que aquí no hace falta subir de nivel en
+            // ningún caso — solo armamos la URL completa sin ambigüedad.
+            const win = (window.top !== window) ? window.top : window;
+            const carpeta = win.location.pathname.substring(0, win.location.pathname.lastIndexOf('/') + 1);
+            win.location.href = win.location.origin + carpeta + 'index.html';
+        }
+
+        function cambiarVista(idVista, btnActivo) {
+            document.querySelectorAll('.seccion-app').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(idVista).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600'); btn.classList.add('text-slate-400');
+                btn.querySelector('i').classList.replace('ph-fill', 'ph-bold');
+            });
+            btnActivo.classList.remove('text-slate-400'); btnActivo.classList.add('text-blue-600');
+            btnActivo.querySelector('i').classList.replace('ph-bold', 'ph-fill');
+        }
+
+        async function cargarMisRutas() {
+            const contenedor = document.getElementById('contenedor-rutas');
+            try {
+                const res = await fetch(`api/obtener_mis_rutas.php?tecnico_id=${tecnicoId}`);
+                const data = await res.json();
+                
+                if (data.error || data.datos.length === 0) {
+                    contenedor.innerHTML = `<div class="bg-emerald-50 p-8 rounded-3xl text-center border border-emerald-100"><div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3"><i class="ph-bold ph-check text-3xl"></i></div><p class="text-sm font-black text-emerald-800">¡Libre por hoy!</p><p class="text-xs text-emerald-600 mt-1">No tienes rutas pendientes.</p></div>`;
+                    return;
+                }
+
+                contenedor.innerHTML = data.datos.map(ruta => {
+                    let esPendiente = ruta.estatus === 'Pendiente';
+                    let areaBotones = esPendiente 
+                        ? `<button onclick="iniciarRuta(${ruta.ruta_id}, ${ruta.empresa_id})" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl text-sm hover:bg-blue-900 transition shadow-lg shadow-blue-900/20 active:scale-95"><i class="ph-bold ph-play"></i> INICIAR SERVICIO AQUÍ</button>`
+                        : `<div class="grid grid-cols-2 gap-2">
+                            <button onclick="abrirSelectorSistema(${ruta.empresa_id}, '${(ruta.empresa || '').replace(/'/g, "\\'")}', ${ruta.ruta_id})" class="w-full bg-[#10b981] text-white font-black py-4 rounded-xl text-xs hover:bg-emerald-600 transition shadow-lg shadow-emerald-900/20 active:scale-95 flex flex-col items-center justify-center gap-1"><i class="ph-bold ph-qr-code text-xl"></i> ESCANEAR QR</button>
+                            <button onclick="intentarCerrarRuta(${ruta.ruta_id})" class="w-full bg-slate-800 text-white font-black py-4 rounded-xl text-xs hover:bg-slate-900 transition shadow-lg shadow-slate-900/20 active:scale-95 flex flex-col items-center justify-center gap-1"><i class="ph-bold ph-check-square-offset text-xl"></i> CERRAR RUTA</button>
+                        </div>`;
+                    
+                    return `
+                    <div class="bg-white p-5 rounded-3xl shadow-sm border ${!esPendiente ? 'border-blue-400 ring-4 ring-blue-50' : 'border-slate-200'}">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="${esPendiente ? 'bg-slate-100 text-slate-500' : 'bg-blue-500 text-white'} px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">${ruta.estatus}</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 leading-tight mb-1">${ruta.empresa}</h3>
+                        <p class="text-xs text-slate-500 font-medium mb-4 flex items-center gap-1"><i class="ph-bold ph-map-pin"></i> ${ruta.direccion || 'Sin dirección'}</p>
+                        <div class="border-t border-slate-100 pt-4 mt-2">${areaBotones}</div>
+                    </div>`;
+                }).join('');
+            } catch (error) { contenedor.innerHTML = '<p class="text-center text-red-500 font-bold">Error de conexión.</p>'; }
+        }
+
+        async function iniciarRuta(rutaId, empresaId) {
+            if(!confirm("¿Confirmas que ya estás en las instalaciones del cliente?")) return;
+            try {
+                const res = await fetch('api/actualizar_ruta.php', { method: 'POST', body: JSON.stringify({ ruta_id: rutaId, nuevo_estatus: 'En Proceso' }) });
+                const data = await res.json();
+                if (!data.error) { localStorage.setItem('empresa_id', empresaId); cargarMisRutas(); } else { alert(data.mensaje); }
+            } catch (e) { alert("Error de red."); }
+        }
+
+        // ==========================================
+        // BOTÓN CERRAR RUTA (¡AHORA SÍ FUNCIONA!)
+        // ==========================================
+        async function intentarCerrarRuta(rutaId) {
+            // Revisamos si el técnico escaneó todo, o si dejó equipos a medias.
+            const total = parseInt(document.getElementById('progreso-total').innerText) || 0;
+            const auditados = parseInt(document.getElementById('progreso-auditados').innerText) || 0;
+            
+            if (total > 0 && auditados < total) {
+                if(!confirm(`⚠️ ATENCIÓN: Solo has auditado ${auditados} de ${total} equipos.\n¿Estás completamente seguro de cerrar la ruta y marcharte?`)) return;
+            } else {
+                if(!confirm("¿Deseas dar por terminada la ruta de este cliente?")) return;
+            }
+
+            try {
+                const res = await fetch('api/actualizar_ruta.php', { 
+                    method: 'POST', 
+                    body: JSON.stringify({ ruta_id: rutaId, nuevo_estatus: 'Terminada' }) 
+                });
+                const data = await res.json();
+                
+                if (!data.error) {
+                    alert("¡Ruta finalizada con éxito! Excelente trabajo.");
+                    localStorage.removeItem('empresa_id'); // Limpiamos la empresa de la memoria
+                    cargarMisRutas();
+                } else {
+                    alert(data.mensaje);
+                }
+            } catch (e) { alert("Error al cerrar la ruta de forma definitiva."); }
+        }
+
+        function escanearQR(empresaId, rutaId) {
+            modoEscaneoActual = 'extintor';
+            localStorage.setItem('empresa_id', empresaId);
+            document.getElementById('modal-escaner').classList.remove('hidden'); document.getElementById('modal-escaner').classList.add('flex');
+            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader-nativo");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+                (codigo) => { if (navigator.vibrate) navigator.vibrate(100); pararEscaneo(); document.getElementById('inputCodigo').value = codigo.trim(); buscarSegunModo(); },
+                (error) => {} 
+            ).catch(err => { alert("Permiso de cámara denegado. Escribe el folio abajo."); });
+        }
+
+        // Escaneo para cualquier módulo genérico (hidrantes, lámparas,
+        // alarma, bombas, ERA...) — reutiliza el mismo modal y la misma
+        // cámara que ya usa el flujo de extintores, solo cambia a dónde
+        // se manda el folio una vez que se captura.
+        function escanearModulo(moduloId) {
+            modoEscaneoActual = 'modulo';
+            moduloIdEscaneoActual = moduloId;
+            document.getElementById('modal-escaner').classList.remove('hidden'); document.getElementById('modal-escaner').classList.add('flex');
+            if (!html5QrCode) html5QrCode = new Html5Qrcode("reader-nativo");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+                (codigo) => { if (navigator.vibrate) navigator.vibrate(100); pararEscaneo(); document.getElementById('inputCodigo').value = codigo.trim(); buscarSegunModo(); },
+                (error) => {}
+            ).catch(err => { alert("Permiso de cámara denegado. Escribe el folio abajo."); });
+        }
+
+        // El botón "Buscar" manual y el callback de la cámara son
+        // compartidos entre extintores y módulos genéricos — este router
+        // decide a cuál de los dos flujos mandar el folio capturado.
+        function buscarSegunModo() {
+            if (modoEscaneoActual === 'modulo') { buscarEquipoGenerico(); }
+            else { buscarExtintor(); }
+        }
+
+        function pararEscaneo() {
+            document.getElementById('modal-escaner').classList.add('hidden'); document.getElementById('modal-escaner').classList.remove('flex');
+            // html5-qrcode avienta un error DE INMEDIATO (no como promesa
+            // rechazada, sino con throw síncrono) si le pides detener un
+            // escaneo que ya está detenido o que nunca se inició — pasa
+            // justo cuando el técnico busca escribiendo el código a mano
+            // en vez de usar la cámara. Por eso hace falta un try/catch
+            // aquí también, no solo un .catch() en la promesa.
+            if (html5QrCode) {
+                try {
+                    html5QrCode.stop().then(() => { html5QrCode.clear(); }).catch(() => {});
+                } catch (e) {
+                    // El escáner ya estaba detenido o nunca arrancó — no es un
+                    // error real, simplemente no hay nada que detener.
+                }
+            }
+        }
+
+        // Diagnóstico independiente: prueba si CUALQUIER fetch funciona
+        // desde esta página (contra un archivo estático que siempre
+        // existe), para saber si el problema es de red/CORS en general o
+        // algo específico del endpoint de PHP.
+        async function probarConexion() {
+            const resultados = [];
+            try {
+                const r1 = await fetch('./manifest.json', { cache: 'no-store' });
+                resultados.push("1) Archivo estático (manifest.json): HTTP " + r1.status + " " + (r1.ok ? "✅ OK" : "❌"));
+            } catch (e) {
+                resultados.push("1) Archivo estático (manifest.json): ❌ " + e.name + " — " + e.message);
+            }
+            try {
+                const r2 = await fetch('api/obtener_extintor.php?qr=PRUEBA-DIAGNOSTICO', { cache: 'no-store' });
+                const texto = await r2.text();
+                resultados.push("2) api/obtener_extintor.php: HTTP " + r2.status + "\nRespuesta: " + texto.substring(0, 300));
+            } catch (e) {
+                resultados.push("2) api/obtener_extintor.php: ❌ " + e.name + " — " + e.message);
+            }
+            resultados.push("\nURL base de esta página: " + window.location.href);
+            resultados.push("Service Worker activo: " + (navigator.serviceWorker && navigator.serviceWorker.controller ? "SÍ" : "NO"));
+            alert(resultados.join("\n\n"));
+        }
+
+        // ================================================================
+        // OTROS SISTEMAS (motor genérico de módulos): hidrantes, lámparas,
+        // alarma, bombas, ERA... Reutiliza la misma cámara y el mismo
+        // patrón de firma que ya usa el flujo de extintores.
+        // ================================================================
+        // ================================================================
+        // SELECTOR DE SISTEMA POR CLIENTE: cada cliente puede tener
+        // contratados servicios distintos (no todos usan lo mismo) — este
+        // selector solo muestra lo que ESE cliente en particular tiene.
+        // ================================================================
+        let rutaIdSeleccionActual = null;
+        let empresaIdSeleccionActual = null;
+
+        async function abrirSelectorSistema(empresaId, empresaNombre, rutaId) {
+            empresaIdSeleccionActual = empresaId;
+            rutaIdSeleccionActual = rutaId || null;
+            document.getElementById('selector-sistema-cliente').innerText = empresaNombre;
+            document.getElementById('modal-selector-sistema').classList.remove('hidden');
+            const cont = document.getElementById('lista-selector-sistema');
+            cont.innerHTML = '<p class="col-span-2 text-center text-slate-400 font-bold py-6">Cargando...</p>';
+
+            try {
+                const res = await fetch(`api/obtener_modulos_cliente.php?empresa_id=${empresaId}`);
+                const data = await res.json();
+                const modulosCliente = (!data.error && data.modulos) ? data.modulos : [];
+
+                // Extintores siempre es una opción — es el sistema base de
+                // todos los talleres, no pasa por el motor de módulos.
+                let html = `
+                    <button onclick="elegirExtintoresParaCliente()" class="bg-red-50 border border-red-100 rounded-2xl p-4 text-center hover:border-red-300 transition">
+                        <i class="ph-bold ph-fire-extinguisher text-3xl text-red-600 mb-2"></i>
+                        <p class="text-xs font-black text-slate-700">Extintores</p>
+                    </button>`;
+                html += modulosCliente.map(m => `
+                    <button onclick="elegirModuloParaCliente(${m.id})" class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-center hover:border-blue-300 transition">
+                        <i class="ph-bold ${m.icono} text-3xl text-blue-600 mb-2"></i>
+                        <p class="text-xs font-black text-slate-700 leading-tight">${m.nombre}</p>
+                    </button>`).join('');
+
+                cont.innerHTML = html;
+            } catch (e) {
+                cont.innerHTML = '<p class="col-span-2 text-center text-red-400 font-bold py-6">Error de conexión.</p>';
+            }
+        }
+
+        function elegirExtintoresParaCliente() {
+            document.getElementById('modal-selector-sistema').classList.add('hidden');
+            escanearQR(empresaIdSeleccionActual, rutaIdSeleccionActual);
+        }
+
+        function elegirModuloParaCliente(moduloId) {
+            document.getElementById('modal-selector-sistema').classList.add('hidden');
+            localStorage.setItem('empresa_id', empresaIdSeleccionActual);
+            escanearModulo(moduloId);
+        }
+
+        // ================================================================
+        // SOLICITUD DE COTIZACIÓN DESDE CAMPO: el técnico marca "esto
+        // necesita cotizarse" durante cualquier inspección (extintor o
+        // módulo genérico) — se acumula en el taller por mes de servicio,
+        // para que el admin lo convierta en cotización cuando quiera.
+        // ================================================================
+        function toggleSolicitudCotizacion(contexto) {
+            const caja = document.getElementById('caja-solicitud-' + contexto);
+            const icono = document.getElementById('icono-solicitud-' + contexto);
+            caja.classList.toggle('hidden');
+            icono.style.transform = caja.classList.contains('hidden') ? '' : 'rotate(180deg)';
+        }
+
+        async function enviarSolicitudCotizacion(contexto) {
+            const txt = document.getElementById('txt-solicitud-' + contexto);
+            const msj = document.getElementById('msj-solicitud-' + contexto);
+            const descripcion = txt.value.trim();
+            if (!descripcion) { msj.style.color = 'red'; msj.innerText = 'Escribe qué se necesita cotizar.'; return; }
+
+            let payload;
+            if (contexto === 'extintor') {
+                payload = {
+                    empresa_id: localStorage.getItem('empresa_id'),
+                    modulo_id: null,
+                    equipo_id: document.getElementById('extintorId').value,
+                    codigo_qr: document.getElementById('lbl-id-auditoria').innerText.replace('FOLIO: ', ''),
+                    descripcion
+                };
+            } else {
+                payload = {
+                    empresa_id: equipoGenericoActivo.empresa_id,
+                    modulo_id: equipoGenericoActivo.modulo_id,
+                    equipo_id: equipoGenericoActivo.id,
+                    codigo_qr: equipoGenericoActivo.codigo_qr,
+                    descripcion
+                };
+            }
+
+            msj.style.color = '#64748b'; msj.innerText = 'Enviando...';
+            try {
+                const res = await fetch('api/crear_solicitud_cotizacion.php', { method: 'POST', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+                msj.style.color = '#10b981'; msj.innerText = '✓ ' + data.mensaje;
+                txt.value = '';
+            } catch (e) {
+                msj.style.color = 'red'; msj.innerText = e.message;
+            }
+        }
+
+        // ================================================================
+        // ENTREGAS AL TALLER: equipos que un técnico marcó como
+        // "salió a recarga" en campo, y que siguen pendientes de
+        // entregarse físicamente al taller.
+        // ================================================================
+        async function cargarEquiposPorEntregar() {
+            const cont = document.getElementById('lista-equipos-entregar');
+            cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">Cargando...</p>';
+            try {
+                const res = await fetch('api/obtener_equipos_por_entregar.php');
+                const data = await res.json();
+                const badge = document.getElementById('badge-entregas');
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">No traes ningún equipo pendiente de entregar. 🎉</p>';
+                    badge.classList.add('hidden');
+                    return;
+                }
+                badge.classList.remove('hidden'); badge.innerText = data.datos.length;
+
+                cont.innerHTML = data.datos.map(eq => `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-black text-slate-800 text-sm">${eq.codigo_qr}</p>
+                            <p class="text-[10px] text-slate-400 font-bold truncate">${eq.nombre_comercial} · ${eq.tipo_agente} ${eq.capacidad}</p>
+                        </div>
+                        <button onclick="entregarEquipoAlTaller(${eq.id}, this)" class="bg-emerald-500 text-white px-3 py-2 rounded-xl text-[10px] font-black uppercase hover:bg-emerald-600 flex-shrink-0">Entregar</button>
+                    </div>`).join('');
+            } catch (e) {
+                cont.innerHTML = '<p class="text-center text-red-400 font-bold py-8">Error de conexión.</p>';
+            }
+        }
+
+        async function entregarEquipoAlTaller(extintorId, btn) {
+            btn.disabled = true; btn.innerText = '...';
+            try {
+                const res = await fetch('api/entregar_equipo_taller.php', { method: 'POST', body: JSON.stringify({ extintor_id: extintorId }) });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+                cargarEquiposPorEntregar();
+            } catch (e) {
+                alert(e.message);
+                btn.disabled = false; btn.innerText = 'Entregar';
+            }
+        }
+
+        async function cargarModulosTecnico() {
+            const cont = document.getElementById('grid-modulos-tecnico');
+            cont.innerHTML = '<p class="col-span-2 text-center text-slate-400 font-bold py-8">Cargando...</p>';
+            const tecnicoId = localStorage.getItem('usuario_id');
+            try {
+                // Los módulos son por CLIENTE (no todos usan lo mismo), así
+                // que aquí primero se elige a quién se le va a inspeccionar
+                // — igual que en "Mi Ruta" — y de ahí se desprende el
+                // selector de sistema con lo que ESE cliente tiene.
+                const res = await fetch(`api/obtener_mis_rutas.php?tecnico_id=${tecnicoId}`);
+                const data = await res.json();
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    cont.innerHTML = '<p class="col-span-2 text-center text-slate-400 font-bold py-8">No tienes clientes en tu ruta de hoy. Entra desde "Mi Ruta" cuando tengas una asignada.</p>';
+                    return;
+                }
+                cont.innerHTML = data.datos.map(r => `
+                    <button onclick="abrirSelectorSistema(${r.empresa_id}, '${(r.empresa || '').replace(/'/g, "\\'")}', ${r.ruta_id})" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center hover:border-blue-400 transition">
+                        <i class="ph-bold ph-buildings text-3xl text-slate-500 mb-2"></i>
+                        <p class="text-xs font-black text-slate-700 leading-tight">${r.empresa}</p>
+                    </button>`).join('');
+            } catch (e) {
+                cont.innerHTML = '<p class="col-span-2 text-center text-red-400 font-bold py-8">Error de conexión.</p>';
+            }
+        }
+
+        async function buscarEquipoGenerico() {
+            const codigo = document.getElementById('inputCodigo').value.trim();
+            if (!codigo) { alert("Ingresa un código"); return; }
+            const url = `api/obtener_equipo_generico.php?qr=${encodeURIComponent(codigo)}`;
+            try {
+                const res = await fetch(url);
+                const texto = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(texto);
+                } catch (parseError) {
+                    alert("El servidor no respondió como se esperaba.\n\nURL: " + url + "\nCódigo HTTP: " + res.status + "\n\nRespuesta:\n" + texto.substring(0, 500));
+                    return;
+                }
+                if (data.error) { alert(data.mensaje); return; }
+                abrirChecklistGenerico(data.equipo);
+            } catch (e) {
+                alert("Error de red: " + e.message);
+            }
+        }
+
+        function abrirChecklistGenerico(equipo) {
+            equipoGenericoActivo = equipo;
+            document.querySelectorAll('.seccion-app').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('vista-modulos-checklist').classList.remove('hidden');
+            document.getElementById('titulo-checklist-generico').innerText = equipo.modulo_nombre;
+            document.getElementById('lbl-folio-generico').innerText = "FOLIO: " + equipo.codigo_qr;
+            document.getElementById('info-equipo-generico').innerText = `${equipo.nombre_comercial} — ${equipo.ubicacion || 'General'}`;
+            document.getElementById('obsGenerico').value = '';
+            document.getElementById('estatusFinalGenerico').value = 'Aprobado';
+            document.getElementById('mensajeGuardadoGenerico').innerText = '';
+            pintarChecklistGenerico(equipo.campos_checklist || []);
+            setTimeout(() => inicializarCanvas('canvasFirmaGenerico'), 100);
+        }
+
+        function pintarChecklistGenerico(campos) {
+            const cont = document.getElementById('contenedor-checklist-generico');
+            if (campos.length === 0) { cont.innerHTML = '<p class="text-xs text-slate-400 font-bold">Este módulo no tiene puntos de revisión configurados.</p>'; return; }
+            cont.innerHTML = campos.map(c => {
+                if (c.tipo === 'texto') {
+                    return `<div data-campo-generico="${c.id}" data-tipo="texto">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">${c.etiqueta}</label>
+                        <input type="text" class="w-full border p-3 rounded-xl font-bold mt-1">
+                    </div>`;
+                }
+                return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100" data-campo-generico="${c.id}" data-tipo="check3" data-valor="Bien">
+                    <span class="text-xs font-bold text-slate-700 flex-1 pr-2">${c.etiqueta}</span>
+                    <div class="flex gap-1 flex-shrink-0">
+                        <button type="button" onclick="setValorChecklistGenerico(this, 'Bien')" class="btn-3way px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-500 text-white">Bien</button>
+                        <button type="button" onclick="setValorChecklistGenerico(this, 'Mal')" class="btn-3way px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase bg-white text-slate-400 border border-slate-200">Mal</button>
+                        <button type="button" onclick="setValorChecklistGenerico(this, 'N/A')" class="btn-3way px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase bg-white text-slate-400 border border-slate-200">N/A</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function setValorChecklistGenerico(btn, valor) {
+            const fila = btn.closest('[data-campo-generico]');
+            fila.dataset.valor = valor;
+            fila.querySelectorAll('.btn-3way').forEach(b => {
+                const activo = b === btn;
+                let color = 'bg-white text-slate-400 border border-slate-200';
+                if (activo && valor === 'Bien') color = 'bg-emerald-500 text-white';
+                if (activo && valor === 'Mal') color = 'bg-red-500 text-white';
+                if (activo && valor === 'N/A') color = 'bg-slate-400 text-white';
+                b.className = 'btn-3way px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase ' + color;
+            });
+        }
+
+        async function guardarChecklistGenerico() {
+            const msj = document.getElementById('mensajeGuardadoGenerico');
+            if (!firmaRealizada) { msj.style.color = 'red'; msj.innerText = 'Falta la firma del técnico.'; return; }
+
+            const resultados = {};
+            document.querySelectorAll('#contenedor-checklist-generico [data-campo-generico]').forEach(el => {
+                const campoId = el.dataset.campoGenerico;
+                if (el.dataset.tipo === 'texto') {
+                    resultados[campoId] = el.querySelector('input').value;
+                } else {
+                    resultados[campoId] = el.dataset.valor;
+                }
+            });
+
+            const firmaBase64 = document.getElementById('canvasFirmaGenerico').toDataURL('image/png');
+            const payload = {
+                equipo_id: equipoGenericoActivo.id,
+                resultados,
+                estatus_final: document.getElementById('estatusFinalGenerico').value,
+                observaciones: document.getElementById('obsGenerico').value,
+                firma: firmaBase64
+            };
+
+            msj.style.color = '#64748b'; msj.innerText = 'Guardando...';
+            try {
+                const res = await fetch('api/guardar_inspeccion_generica.php', { method: 'POST', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                msj.style.color = '#10b981'; msj.innerText = data.mensaje;
+                setTimeout(() => {
+                    const btnModulos = document.querySelectorAll('.nav-btn')[2];
+                    cambiarVista('vista-modulos-lista', btnModulos || document.querySelector('.nav-btn'));
+                    cargarModulosTecnico();
+                }, 1200);
+            } catch (e) {
+                msj.style.color = 'red'; msj.innerText = e.message;
+            }
+        }
+
+        async function buscarExtintor() {
+            const codigo = document.getElementById('inputCodigo').value.trim();
+            if (!codigo) { alert("Ingresa un código"); return; }
+            const tallerId = localStorage.getItem('taller_id') || 1;
+            const empresaId = localStorage.getItem('empresa_id');
+            const url = `api/obtener_extintor.php?qr=${encodeURIComponent(codigo)}&taller_id=${encodeURIComponent(tallerId)}`;
+            try {
+                const res = await fetch(url);
+                const texto = await res.text();
+
+                let data;
+                try {
+                    data = JSON.parse(texto);
+                } catch (parseError) {
+                    // El servidor no regresó JSON válido (puede ser un error
+                    // fatal de PHP, un 404, una redirección a login, etc.).
+                    // Mostramos la respuesta cruda tal cual para saber qué
+                    // está pasando de verdad, en vez de un mensaje genérico.
+                    console.error('Respuesta cruda del servidor (no es JSON):', texto);
+                    alert(
+                        "El servidor no respondió como se esperaba.\n\n" +
+                        "URL: " + url + "\n" +
+                        "Código HTTP: " + res.status + "\n\n" +
+                        "Respuesta del servidor:\n" + texto.substring(0, 500)
+                    );
+                    return;
+                }
+
+                if (!data.error) {
+                    if (!empresaId) {
+                        alert("No se detectó a qué cliente perteneces en esta sesión. Regresa a 'Mi Ruta' y entra de nuevo desde ahí antes de escanear.");
+                        pararEscaneo();
+                        return;
+                    }
+                    if(data.extintor.empresa_id != empresaId) { alert("¡Este equipo es de otro cliente!"); pararEscaneo(); return; }
+
+                    // A partir de aquí ya no es red — es llenar la pantalla
+                    // con los datos. Cada paso va por separado, numerado,
+                    // para que si algo falla sepamos EXACTAMENTE cuál línea
+                    // fue, sin depender de que el navegador arme un mensaje
+                    // de error completo (a veces no lo hace).
+                    let pasoActual = 0;
+                    try {
+                        pasoActual = 1; pararEscaneo();
+                        pasoActual = 2; document.querySelectorAll('.seccion-app').forEach(sec => sec.classList.add('hidden'));
+                        pasoActual = 3; document.getElementById('vista-inspeccion').classList.remove('hidden');
+                        pasoActual = 4; document.getElementById('extintorId').value = data.extintor.id;
+                        pasoActual = 5; document.getElementById('lbl-id-auditoria').innerText = "FOLIO: " + data.extintor.codigo_qr;
+                        pasoActual = 6; document.getElementById('infoExtintor').innerText = `${data.extintor.tipo_agente} - ${data.extintor.capacidad}`;
+                        pasoActual = 7; document.getElementById('insp_fabricacion').value = data.extintor.ano_fabricacion || "";
+                        pasoActual = 8; document.getElementById('insp_recarga').value = data.extintor.ultima_recarga || "";
+                        pasoActual = 9; document.getElementById('insp_fecha_ph').value = data.extintor.fecha_ph || "";
+                        pasoActual = 10; document.getElementById('insp_proxima_ph').value = data.extintor.proxima_ph || "";
+                        pasoActual = 11; document.getElementById('salio_a_recarga').checked = false;
+                        pasoActual = 12; marcarTodoBien();
+                        pasoActual = 13; limpiarFirma();
+                    } catch (errorPantalla) {
+                        console.error('Error al llenar la pantalla de inspección, paso ' + pasoActual + ':', errorPantalla);
+                        let detalle;
+                        try { detalle = String(errorPantalla); } catch (e2) { detalle = '(no se pudo convertir a texto)'; }
+                        alert(
+                            "[DIAG-v5] Falló en el PASO " + pasoActual + " de 13 al abrir la pantalla de inspección.\n\n" +
+                            "Detalle: " + detalle + "\n\n" +
+                            "Datos del extintor recibidos:\n" + JSON.stringify(data.extintor)
+                        );
+                    }
+                } else { alert(data.mensaje); }
+            } catch (e) {
+                console.error('Error al buscar extintor:', e);
+                alert(
+                    "[DIAG-v4] Error de red al buscar.\n\n" +
+                    "Tipo: " + e.name + "\n" +
+                    "Mensaje: " + e.message + "\n" +
+                    "URL intentada: " + url + "\n\n" +
+                    "Revisa tu conexión a internet e inténtalo de nuevo."
+                );
+            }
+        }
+
+        function inicializarCanvas(idCanvas) {
+            idCanvas = idCanvas || 'canvasFirma';
+            canvas = document.getElementById(idCanvas); if(!canvas) return;
+            ctx = canvas.getContext('2d'); const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 300; canvas.height = 128;
+            ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+            canvas.addEventListener('mousedown', iniciarDibujo); canvas.addEventListener('mousemove', dibujar); canvas.addEventListener('mouseup', detenerDibujo);
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); iniciarDibujo(e.touches[0]); }, {passive: false});
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); dibujar(e.touches[0]); }, {passive: false});
+            canvas.addEventListener('touchend', (e) => { e.preventDefault(); detenerDibujo(); }, {passive: false});
+        }
+        function iniciarDibujo(e) { dibujando = true; firmaRealizada = true; ctx.beginPath(); const rect = canvas.getBoundingClientRect(); ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top); }
+        function dibujar(e) { if (!dibujando) return; const rect = canvas.getBoundingClientRect(); ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke(); }
+        function detenerDibujo() { dibujando = false; ctx.beginPath(); }
+        function limpiarFirma() { if(!ctx) return; ctx.clearRect(0, 0, canvas.width, canvas.height); firmaRealizada = false; }
+
+        async function guardarChecklist() {
+            const btn = document.getElementById('btnGuardar'); const msj = document.getElementById('mensajeGuardado'); const txtOriginal = btn.innerHTML;
+            try {
+                btn.disabled = true; btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-xl"></i> GUARDANDO...'; msj.innerText = "Empaquetando datos..."; msj.style.color = "#1e3a8a";
+                const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value : "";
+                const getCheck = (id) => (document.getElementById(id) && document.getElementById(id).checked) ? 1 : 0;
+
+                const extId = getVal('extintorId'); const usrId = localStorage.getItem('usuario_id');
+                const fab = getVal('insp_fabricacion'); const rec = getVal('insp_recarga');
+                if (!extId || !fab || !rec) throw new Error("Faltan datos obligatorios.");
+
+                const canvasElement = document.getElementById('canvasFirma');
+                const firmaBase64 = (canvasElement && firmaRealizada) ? canvasElement.toDataURL("image/png") : "";
+
+                const payload = {
+                    extintor_id: extId, usuario_id: usrId, estatus_final: getVal('estatusFinal'),
+                    ano_fabricacion: fab, ultima_recarga: rec,
+                    // Checklist completo (los 13 puntos reales, 'Bien'/'Mal'/'N/A')
+                    chk_obstruido: obtenerValorChecklist('chk_obstruido'),
+                    chk_valvula: obtenerValorChecklist('chk_valvula'),
+                    chk_manometro: obtenerValorChecklist('chk_manometro'),
+                    chk_presion: obtenerValorChecklist('chk_presion'),
+                    chk_marchamo: obtenerValorChecklist('chk_marchamo'),
+                    chk_difusor: obtenerValorChecklist('chk_difusor'),
+                    chk_manguera: obtenerValorChecklist('chk_manguera'),
+                    chk_cilindro: obtenerValorChecklist('chk_cilindro'),
+                    chk_gancho: obtenerValorChecklist('chk_gancho'),
+                    chk_cubierta: obtenerValorChecklist('chk_cubierta'),
+                    chk_senaletica: obtenerValorChecklist('chk_senaletica'),
+                    chk_etiquetas: obtenerValorChecklist('chk_etiquetas'),
+                    // Garantía real de fábrica: no se captura en el checklist
+                    // de campo hoy (no es algo que el técnico pueda verificar
+                    // a simple vista), así que se manda vacío en vez de un
+                    // valor inventado. Si más adelante quieres capturarla,
+                    // aquí es donde se agregaría el campo.
+                    chk_garantia: '',
+                    // Prueba Hidrostática y estado de recarga
+                    fecha_ph: getVal('insp_fecha_ph'), proxima_ph: getVal('insp_proxima_ph'),
+                    salio_a_recarga: getCheck('salio_a_recarga'),
+                    // Requisiciones de cotización (auto-sugeridas, ajustables a mano)
+                    cot_recarga_fg: getCheck('cot_recarga_fg'), cot_senaletica: getCheck('cot_senaletica'),
+                    cot_soporte: getCheck('cot_soporte'), cot_funda: getCheck('cot_funda'), cot_refaccion: getCheck('cot_refaccion'),
+                    altura_correcta: 1, libre_acceso: 1,
+                    observaciones: getVal('insp_observaciones'), firma: firmaBase64
+                };
+
+                const res = await fetch(`api/guardar_inspeccion.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+
+                if (data.error) throw new Error(data.mensaje);
+
+                msj.innerText = "¡Inspección Guardada!"; msj.style.color = "#10b981";
+                cargarProgresoTecnico();
+
+                setTimeout(() => {
+                    document.getElementById('vista-inspeccion').classList.add('hidden');
+                    document.getElementById('vista-rutas').classList.remove('hidden');
+                    document.getElementById('formChecklist').reset(); limpiarFirma(); document.getElementById('inputCodigo').value = ""; window.scrollTo(0, 0); msj.innerText = "";
+                }, 2000);
+            } catch (error) { msj.innerText = "Error: " + error.message; msj.style.color = "#dc2626"; } 
+            finally { btn.disabled = false; btn.innerHTML = txtOriginal; }
+        }
+
+        async function cargarProgresoTecnico() {
+            const empresaId = localStorage.getItem('empresa_id');
+            if(!empresaId || empresaId === "0") return;
+            try {
+                const res = await fetch(`api/obtener_progreso_ruta.php?empresa_id=${empresaId}&tecnico_id=${tecnicoId}`);
+                const data = await res.json();
+                if(!data.error) {
+                    document.getElementById('progreso-total').innerText = data.total; document.getElementById('progreso-auditados').innerText = data.auditados;
+                    const contenedorHistorial = document.getElementById('lista-historial-tecnico');
+                    if(data.historial.length === 0) { contenedorHistorial.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-2">Aún no has auditado equipos hoy.</p>'; } 
+                    else {
+                        contenedorHistorial.innerHTML = data.historial.map(h => {
+                            let color = h.estatus_final_extintor === 'Aprobado' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700';
+                            return `<div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100 shadow-sm"><span class="font-black text-slate-700 text-sm tracking-widest">${h.codigo_qr}</span><span class="text-[9px] font-black uppercase px-2 py-1 rounded ${color}">${h.estatus_final_extintor}</span></div>`;
+                        }).join('');
+                    }
+                }
+            } catch(e) {}
+        }
+    </script>
+</body>
+</html>

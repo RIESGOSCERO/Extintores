@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Riesgos Cero</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0f172a; }
+    #marco { width: 100vw; height: 100vh; border: none; display: block; }
+    #cargando {
+      position: fixed; inset: 0; background: #0f172a; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: #fff; font-family: system-ui, sans-serif;
+      z-index: 10;
+    }
+    .spinner {
+      width: 44px; height: 44px; border: 4px solid rgba(255,255,255,.15); border-top-color: #10b981;
+      border-radius: 50%; animation: girar 0.8s linear infinite; margin-bottom: 14px;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       ESTE ARCHIVO ES EL "CASCARÓN" DE TODA LA APP.
+       La dirección del navegador se queda AQUÍ (app.html) sin
+       importar a qué panel entres (admin, superadmin, técnico o
+       cliente) — el panel real se carga por dentro, en un iframe de
+       pantalla completa, así que nunca se ven las rutas ni los
+       nombres de archivo internos en la barra de direcciones.
+       ============================================================ -->
+  <div id="cargando"><div class="spinner"></div><p style="font-size:13px;font-weight:700;opacity:.7">Cargando tu panel...</p></div>
+  <iframe id="marco" style="display:none;"></iframe>
+
+  <script>
+    const MAPA_PANELES = {
+      'superadmin': 'superadmin/dashboard.html',
+      'super_admin': 'superadmin/dashboard.html',
+      'admin': 'admin/dashboard.html',
+      'admin_taller': 'admin/dashboard.html',
+      'admin_empresa': 'admin/dashboard.html',
+      'cliente': 'cliente/dashboard.html',
+      'tecnico': 'app_tecnico.html'
+    };
+
+    const rol = localStorage.getItem('usuario_rol');
+    const destino = MAPA_PANELES[rol];
+
+    if (!destino) {
+      // Sin sesión válida — de regreso a la página principal.
+      window.location.replace('./index.html');
+    } else {
+        const marco = document.getElementById('marco');
+        marco.addEventListener('load', () => {
+            document.getElementById('cargando').style.display = 'none';
+            marco.style.display = 'block';
+        });
+        marco.src = destino;
+    }
+  </script>
+</body>
+</html>

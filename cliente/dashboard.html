@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Cliente - Riesgos Cero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex h-screen">
+
+    <!-- MENÚ LATERAL -->
+    <aside class="w-64 bg-[#0f172a] text-white flex flex-col hidden md:flex flex-shrink-0 shadow-xl z-30">
+        <div class="h-20 flex items-center gap-3 px-6 border-b border-slate-800">
+            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center shadow-sm">
+                <i class="ph-bold ph-buildings text-xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-black text-lg tracking-tight leading-none">Riesgos Cero</h1>
+                <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Portal Cliente</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto custom-scrollbar">
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2 mb-2">Mi Empresa</p>
+
+            <button onclick="cambiarSeccion('sec-inventario', this)" class="menu-btn w-full flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-xl font-bold text-sm shadow-sm transition">
+                <i class="ph-bold ph-fire-extinguisher text-lg"></i> Mis Extintores
+            </button>
+            <button id="nav-cliente-modulos" onclick="cambiarSeccion('sec-modulos-cliente', this); cargarModulosDelCliente();" class="menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition hidden">
+                <i class="ph-bold ph-wrench text-lg"></i> Otros Sistemas
+            </button>
+            <button onclick="cambiarSeccion('sec-alertas', this); cargarMisAlertas();" class="menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition relative">
+                <i class="ph-bold ph-bell-ringing text-lg"></i> Alertas de Vencimiento
+                <span id="badge-alertas" class="hidden ml-auto bg-red-500 text-white text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+            </button>
+            <button onclick="cambiarSeccion('sec-historial', this); cargarMiHistorial();" class="menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition">
+                <i class="ph-bold ph-clock-counter-clockwise text-lg"></i> Historial de Servicio
+            </button>
+            <button onclick="cambiarSeccion('sec-cotizaciones', this); cargarMisCotizaciones();" class="menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition relative">
+                <i class="ph-bold ph-currency-dollar text-lg"></i> Cotizaciones
+                <span id="badge-cotizaciones" class="hidden ml-auto bg-amber-500 text-white text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+            </button>
+            <button onclick="cambiarSeccion('sec-poliza', this); cargarMiPoliza();" class="menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition">
+                <i class="ph-bold ph-file-text text-lg"></i> Mi Póliza
+            </button>
+            <button onclick="descargarMiDictamen()" class="w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition">
+                <i class="ph-bold ph-file-pdf text-lg"></i> Descargar Dictamen
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="bg-slate-800 p-3 rounded-xl flex items-center gap-3 mb-3">
+                <div class="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center"><i class="ph-fill ph-user text-slate-400"></i></div>
+                <div class="overflow-hidden">
+                    <p id="nombre-cliente" class="text-xs font-bold text-white truncate">Cargando...</p>
+                    <p class="text-[10px] text-blue-400 font-bold">Cliente Autorizado</p>
+                </div>
+            </div>
+            <button onclick="cerrarSesion()" class="w-full text-left text-slate-400 hover:text-red-400 px-4 py-2 font-bold text-sm transition flex items-center gap-3">
+                <i class="ph-bold ph-sign-out text-lg"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#f8fafc]">
+        
+        <header class="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+            <h2 class="text-xl font-black text-slate-800" id="titulo-seccion">Monitoreo de Equipos</h2>
+            <button onclick="refrescarSeccionActiva()" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-slate-200 flex items-center gap-2"><i class="ph-bold ph-arrows-clockwise"></i> Actualizar</button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-8">
+            <div class="max-w-7xl mx-auto space-y-6">
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: MIS EXTINTORES -->
+                <!-- ============================ -->
+                <div id="sec-inventario" class="seccion-app space-y-6">
+                    <!-- INDICADORES (KPIs) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-fire-extinguisher text-2xl"></i></div>
+                            <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Equipos</p><h3 class="text-2xl font-black text-slate-800" id="kpi-total">0</h3></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 border-b-4 border-b-emerald-500">
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-check-circle text-2xl"></i></div>
+                            <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Operativos</p><h3 class="text-2xl font-black text-slate-800" id="kpi-operativos">0</h3></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 border-b-4 border-b-amber-500">
+                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-wrench text-2xl"></i></div>
+                            <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">En Mantenimiento</p><h3 class="text-2xl font-black text-slate-800" id="kpi-mantenimiento">0</h3></div>
+                        </div>
+                    </div>
+
+                    <!-- TABLA DE INVENTARIO -->
+                    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                            <h3 class="font-black text-slate-800 text-sm uppercase">Mi Inventario Físico</h3>
+                            <div class="relative w-64 hidden md:block">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3 top-2.5 text-slate-400"></i>
+                                <input type="text" id="buscador" onkeyup="filtrarTabla()" placeholder="Buscar por Folio QR..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-[60vh] custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                    <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                        <th class="p-4 font-black">Folio QR</th>
+                                        <th class="p-4 font-black">Tipo y Capacidad</th>
+                                        <th class="p-4 font-black">Ubicación</th>
+                                        <th class="p-4 font-black text-center">Último Servicio</th>
+                                        <th class="p-4 font-black text-center">Estatus Actual</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-mi-inventario" class="text-sm font-medium divide-y divide-slate-100">
+                                    <tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Cargando mis equipos...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: OTROS SISTEMAS (módulos contratados) -->
+                <!-- ============================ -->
+                <div id="sec-modulos-cliente" class="seccion-app hidden space-y-6">
+                    <div id="vista-cliente-grid-modulos">
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tight mb-1">Otros Sistemas</h2>
+                        <p class="text-sm text-slate-500 font-medium mb-6">Además de tus extintores, así es como tienes estos sistemas contra incendio.</p>
+                        <div id="grid-cliente-modulos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <p class="text-slate-400 font-bold col-span-full text-center py-8">Cargando...</p>
+                        </div>
+                    </div>
+                    <div id="vista-cliente-inventario-modulo" class="hidden">
+                        <div class="flex items-center gap-3 mb-4">
+                            <button onclick="document.getElementById('vista-cliente-inventario-modulo').classList.add('hidden'); document.getElementById('vista-cliente-grid-modulos').classList.remove('hidden');" class="text-slate-400 hover:text-slate-700"><i class="ph-bold ph-arrow-left text-xl"></i></button>
+                            <h2 class="text-2xl font-black text-slate-900 tracking-tight" id="titulo-cliente-modulo-activo">Módulo</h2>
+                        </div>
+                        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="overflow-x-auto max-h-[60vh] custom-scrollbar">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                        <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                            <th class="p-4 font-black">Folio</th>
+                                            <th class="p-4 font-black">Ubicación</th>
+                                            <th class="p-4 font-black text-center">Estatus</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-cliente-inventario-modulo" class="text-sm font-medium divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: ALERTAS DE VENCIMIENTO -->
+                <!-- ============================ -->
+                <div id="sec-alertas" class="seccion-app hidden space-y-6">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <i class="ph-bold ph-info text-amber-600 text-xl flex-shrink-0 mt-0.5"></i>
+                        <p class="text-xs font-bold text-amber-800">Aquí verás los equipos que vencen en los próximos 30 días (recarga anual NOM-154), para que agendes su mantenimiento a tiempo y evites una multa por incumplimiento.</p>
+                    </div>
+                    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50">
+                            <h3 class="font-black text-slate-800 text-sm uppercase">Próximos Vencimientos</h3>
+                        </div>
+                        <div class="overflow-x-auto max-h-[60vh] custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                    <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                        <th class="p-4 font-black">Folio QR</th>
+                                        <th class="p-4 font-black">Tipo y Capacidad</th>
+                                        <th class="p-4 font-black text-right">Vence</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-mis-alertas" class="text-sm font-medium divide-y divide-slate-100">
+                                    <tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: HISTORIAL DE SERVICIO -->
+                <!-- ============================ -->
+                <div id="sec-historial" class="seccion-app hidden space-y-6">
+                    <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 bg-slate-50">
+                            <h3 class="font-black text-slate-800 text-sm uppercase">Historial de Inspecciones</h3>
+                        </div>
+                        <div class="overflow-x-auto max-h-[65vh] custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                    <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                        <th class="p-4 font-black">Fecha</th>
+                                        <th class="p-4 font-black">Folio QR</th>
+                                        <th class="p-4 font-black">Tipo y Capacidad</th>
+                                        <th class="p-4 font-black text-center">Resultado</th>
+                                        <th class="p-4 font-black">Observaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-mi-historial" class="text-sm font-medium divide-y divide-slate-100">
+                                    <tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: COTIZACIONES -->
+                <!-- ============================ -->
+                <div id="sec-cotizaciones" class="seccion-app hidden space-y-4">
+                    <div id="lista-cotizaciones-cliente" class="space-y-4">
+                        <p class="text-center text-slate-400 font-bold py-8">Cargando cotizaciones...</p>
+                    </div>
+                </div>
+
+                <!-- ============================ -->
+                <!-- SECCIÓN: MI PÓLIZA -->
+                <!-- ============================ -->
+                <div id="sec-poliza" class="seccion-app hidden space-y-4">
+                    <div id="lista-poliza-cliente" class="space-y-4">
+                        <p class="text-center text-slate-400 font-bold py-8">Cargando...</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // SEGURIDAD SAAS Y CARGA DE DATOS
+        const empresaId = localStorage.getItem('empresa_id');
+        const tallerId = localStorage.getItem('taller_id') || 1;
+        
+        document.addEventListener("DOMContentLoaded", () => {
+            // Verificar si hay sesión
+            if (!empresaId || empresaId === "0" || localStorage.getItem('usuario_rol') !== 'cliente') {
+                const enIframeG = (window.top !== window);
+                const winG = enIframeG ? window.top : window;
+                let carpetaG = winG.location.pathname.substring(0, winG.location.pathname.lastIndexOf('/') + 1);
+                if (!enIframeG) carpetaG = carpetaG.replace(/[^\/]+\/$/, '');
+                winG.location.replace(winG.location.origin + carpetaG + 'index.html');
+                return;
+            }
+            document.getElementById('nombre-cliente').innerText = localStorage.getItem('usuario_nombre') || 'Cliente';
+            cargarMiInventario();
+            cargarMisAlertas(); // Para que el badge de la campana ya salga con el número correcto desde que entras
+            cargarMisCotizaciones(); // Igual, para que el badge de cotizaciones pendientes ya salga desde el inicio
+            verificarModulosDelCliente(); // Muestra la pestaña "Otros Sistemas" solo si de verdad tiene alguno contratado
+            
+            // Obtener logo e info del Taller (Marca Blanca)
+            fetch(`../api/obtener_info_taller.php?taller_id=${tallerId}`)
+            .then(res => res.json())
+            .then(data => {
+            if(!data.error && data.datos.logo_url) {
+            // Reemplaza el ícono de la esquina superior izquierda con la imagen del logo
+            document.querySelector('.bg-blue-500.rounded-lg').innerHTML = `<img src="../${data.datos.logo_url}" class="w-full h-full object-cover rounded-lg" alt="Logo">`;
+            document.querySelector('h1').innerText = data.datos.nombre;
+             }
+            });
+        });
+
+        function cerrarSesion() { 
+            localStorage.clear(); 
+            const enIframe = (window.top !== window);
+            const win = enIframe ? window.top : window;
+            let carpeta = win.location.pathname.substring(0, win.location.pathname.lastIndexOf('/') + 1);
+            if (!enIframe) carpeta = carpeta.replace(/[^\/]+\/$/, '');
+            win.location.href = win.location.origin + carpeta + 'index.html';
+        }
+
+        const TITULOS_SECCION = {
+            'sec-inventario': 'Monitoreo de Equipos',
+            'sec-alertas': 'Alertas de Vencimiento',
+            'sec-historial': 'Historial de Servicio',
+            'sec-cotizaciones': 'Cotizaciones',
+            'sec-poliza': 'Mi Póliza'
+        };
+        let seccionActiva = 'sec-inventario';
+
+        function cambiarSeccion(idSeccion, btnActivo) {
+            document.querySelectorAll('.seccion-app').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(idSeccion).classList.remove('hidden');
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                btn.className = "menu-btn w-full flex items-center gap-3 text-slate-400 hover:text-white hover:bg-slate-800 px-4 py-3 rounded-xl font-bold text-sm transition relative";
+            });
+            if (btnActivo) btnActivo.className = "menu-btn w-full flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-xl font-bold text-sm shadow-sm transition relative";
+            document.getElementById('titulo-seccion').innerText = TITULOS_SECCION[idSeccion] || '';
+            seccionActiva = idSeccion;
+        }
+
+        function refrescarSeccionActiva() {
+            if (seccionActiva === 'sec-inventario') cargarMiInventario();
+            else if (seccionActiva === 'sec-alertas') cargarMisAlertas();
+            else if (seccionActiva === 'sec-historial') cargarMiHistorial();
+            else if (seccionActiva === 'sec-cotizaciones') cargarMisCotizaciones();
+            else if (seccionActiva === 'sec-poliza') cargarMiPoliza();
+        }
+
+        async function cargarMisAlertas() {
+            const tbody = document.getElementById('tabla-mis-alertas');
+            tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>';
+            try {
+                const res = await fetch('../api/obtener_alertas.php');
+                const data = await res.json();
+                const badge = document.getElementById('badge-alertas');
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">No tienes equipos por vencer en los próximos 30 días. 🎉</td></tr>';
+                    badge.classList.add('hidden');
+                    return;
+                }
+
+                badge.classList.remove('hidden');
+                badge.innerText = data.datos.length;
+
+                tbody.innerHTML = data.datos.map(a => {
+                    const dias = a.dias_restantes;
+                    let badgeFecha = dias <= 7
+                        ? `<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">Vence en ${dias} día(s)</span>`
+                        : `<span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">Vence en ${dias} días</span>`;
+                    const badgeTipo = a.tipo_alerta === 'Prueba Hidrostática'
+                        ? '<span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[9px] font-black uppercase ml-2">PH</span>'
+                        : '<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[9px] font-black uppercase ml-2">Recarga</span>';
+                    return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 font-black text-slate-800">${a.codigo_qr}${badgeTipo}</td>
+                        <td class="p-4 text-xs font-bold text-slate-600">${a.tipo_agente} - ${a.capacidad}</td>
+                        <td class="p-4 text-right">${badgeFecha}</td>
+                    </tr>`;
+                }).join('');
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-red-500 font-bold">Error al conectar con el servidor.</td></tr>';
+            }
+        }
+
+        async function cargarMiHistorial() {
+            const tbody = document.getElementById('tabla-mi-historial');
+            tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>';
+            try {
+                const res = await fetch('../api/obtener_reportes.php');
+                const data = await res.json();
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Aún no hay inspecciones registradas.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.datos.map(h => {
+                    const aprobado = h.estatus_final_extintor === 'Aprobado';
+                    const badge = aprobado
+                        ? '<span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">Aprobado</span>'
+                        : `<span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">${h.estatus_final_extintor || 'Pendiente'}</span>`;
+                    return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-4 text-xs font-bold text-slate-500">${h.fecha_inspeccion || '—'}</td>
+                        <td class="p-4 font-black text-slate-800">${h.codigo_qr}</td>
+                        <td class="p-4 text-xs font-bold text-slate-600">${h.tipo_agente} - ${h.capacidad}</td>
+                        <td class="p-4 text-center">${badge}</td>
+                        <td class="p-4 text-xs text-slate-500">${h.observaciones || '—'}</td>
+                    </tr>`;
+                }).join('');
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500 font-bold">Error al conectar con el servidor.</td></tr>';
+            }
+        }
+
+        // ================================================================
+        // COTIZACIONES: el cliente ve cada partida y decide aprobar o
+        // rechazar. Al confirmar, se manda todo junto al servidor.
+        // ================================================================
+        const ESTATUS_COT_COLOR = {
+            'Enviada': 'bg-blue-100 text-blue-700',
+            'Aprobada': 'bg-emerald-100 text-emerald-700',
+            'Aprobada Parcial': 'bg-amber-100 text-amber-700',
+            'Rechazada': 'bg-red-100 text-red-700'
+        };
+
+        async function cargarMisCotizaciones() {
+            const cont = document.getElementById('lista-cotizaciones-cliente');
+            cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">Cargando cotizaciones...</p>';
+            try {
+                const res = await fetch('../api/obtener_mis_cotizaciones.php');
+                const data = await res.json();
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">Todavía no tienes cotizaciones.</p>';
+                    document.getElementById('badge-cotizaciones').classList.add('hidden');
+                    return;
+                }
+
+                const pendientes = data.datos.filter(c => c.estatus === 'Enviada').length;
+                const badge = document.getElementById('badge-cotizaciones');
+                if (pendientes > 0) { badge.classList.remove('hidden'); badge.innerText = pendientes; }
+                else { badge.classList.add('hidden'); }
+
+                cont.innerHTML = data.datos.map(c => pintarTarjetaCotizacion(c)).join('');
+            } catch (error) {
+                cont.innerHTML = '<p class="text-center text-red-500 font-bold py-8">Error al conectar con el servidor.</p>';
+            }
+        }
+
+        function pintarTarjetaCotizacion(c) {
+            const colorEstatus = ESTATUS_COT_COLOR[c.estatus] || 'bg-slate-100 text-slate-600';
+            const esPendiente = c.estatus === 'Enviada';
+
+            const filasDetalle = (c.detalles || []).map(d => {
+                if (esPendiente) {
+                    return `
+                    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0" data-detalle-id="${d.id}">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-800 truncate">${d.concepto}</p>
+                            <p class="text-[10px] text-slate-400 font-bold uppercase">${d.codigo_qr || ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-sm font-black text-slate-700">$${Number(d.precio_unitario).toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
+                            <button type="button" data-val="1" onclick="setRespuestaPartida(${d.id}, true, this)" class="btn-resp px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-500 text-white">Aprobar</button>
+                            <button type="button" data-val="0" onclick="setRespuestaPartida(${d.id}, false, this)" class="btn-resp px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-white text-slate-400 border border-slate-200">Rechazar</button>
+                        </div>
+                    </div>`;
+                }
+                const aprobado = !!Number(d.aprobado);
+                return `
+                <div class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-slate-800 truncate">${d.concepto}</p>
+                        <p class="text-[10px] text-slate-400 font-bold uppercase">${d.codigo_qr || ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class="text-sm font-black text-slate-700">$${Number(d.precio_unitario).toLocaleString('es-MX', {minimumFractionDigits: 2})}</span>
+                        <span class="px-2 py-1 rounded text-[9px] font-black uppercase ${aprobado ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${aprobado ? 'Aprobado' : 'Rechazado'}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const pieAccion = esPendiente ? `
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <p class="text-[10px] text-slate-400 font-bold">Aprueba o rechaza cada partida y confirma tu respuesta.</p>
+                    <button onclick="confirmarRespuestaCotizacion(${c.id}, this)" class="bg-blue-600 text-white px-4 py-2.5 rounded-xl font-black text-xs uppercase shadow-sm hover:bg-blue-700 flex-shrink-0">Confirmar Respuesta</button>
+                </div>` : '';
+
+            return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5" data-cotizacion-id="${c.id}">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                        <p class="font-black text-slate-800">${c.folio}</p>
+                        <p class="text-[10px] text-slate-400 font-bold">${c.fecha_creacion ? c.fecha_creacion.split(' ')[0] : ''}</p>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase ${colorEstatus}">${c.estatus}</span>
+                        <p class="text-lg font-black text-slate-800 mt-1">$${Number(c.total).toLocaleString('es-MX', {minimumFractionDigits: 2})}</p>
+                    </div>
+                </div>
+                <div>${filasDetalle}</div>
+                ${pieAccion}
+            </div>`;
+        }
+
+        function setRespuestaPartida(detalleId, aprobado, btnClicado) {
+            const fila = document.querySelector(`[data-detalle-id="${detalleId}"]`);
+            if (!fila) return;
+            fila.dataset.respuesta = aprobado ? '1' : '0';
+            fila.querySelectorAll('.btn-resp').forEach(btn => {
+                const activo = btn === btnClicado;
+                if (!activo) { btn.className = 'btn-resp px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-white text-slate-400 border border-slate-200'; }
+                else if (aprobado) { btn.className = 'btn-resp px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-500 text-white'; }
+                else { btn.className = 'btn-resp px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-red-500 text-white'; }
+            });
+        }
+
+        async function confirmarRespuestaCotizacion(cotizacionId, btn) {
+            const tarjeta = document.querySelector(`[data-cotizacion-id="${cotizacionId}"]`);
+            const filas = tarjeta.querySelectorAll('[data-detalle-id]');
+
+            const respuestas = Array.from(filas).map(fila => ({
+                detalle_id: parseInt(fila.dataset.detalleId),
+                // Por defecto, si el cliente no tocó nada, se manda como
+                // aprobado (así como venía la cotización) — solo cambia si
+                // presionó "Rechazar" en esa partida.
+                aprobado: fila.dataset.respuesta === undefined ? true : fila.dataset.respuesta === '1'
+            }));
+
+            const txtOriginal = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = 'Enviando...';
+
+            try {
+                const res = await fetch('../api/responder_cotizacion.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cotizacion_id: cotizacionId, respuestas })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                cargarMisCotizaciones();
+            } catch (error) {
+                btn.disabled = false; btn.innerHTML = txtOriginal;
+                alert('No se pudo enviar tu respuesta: ' + error.message);
+            }
+        }
+
+        // ================================================================
+        // MI PÓLIZA: solo lectura — el cliente ve su(s) póliza(s) y el
+        // historial de cobros mensuales. Marcar como pagado lo hace el
+        // taller desde su panel.
+        // ================================================================
+        async function cargarMiPoliza() {
+            const cont = document.getElementById('lista-poliza-cliente');
+            cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">Cargando...</p>';
+            try {
+                const res = await fetch('../api/obtener_polizas.php');
+                const data = await res.json();
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    cont.innerHTML = '<p class="text-center text-slate-400 font-bold py-8">No tienes una póliza de mantenimiento activa. Pregúntale a tu taller si quieres contratar una.</p>';
+                    return;
+                }
+
+                cont.innerHTML = data.datos.map(p => {
+                    const badgeActiva = p.activa == 1
+                        ? '<span class="px-3 py-1 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-700">Activa</span>'
+                        : '<span class="px-3 py-1 rounded-full text-[10px] font-black uppercase bg-slate-200 text-slate-500">Pausada</span>';
+
+                    const filasCobros = (p.cobros || []).slice(0, 6).map(c => {
+                        const nombreMes = ['', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][c.mes];
+                        const badgePago = c.pagado == 1
+                            ? `<span class="text-[9px] font-black uppercase text-emerald-600">Pagado ${c.fecha_pago || ''}</span>`
+                            : `<span class="text-[9px] font-black uppercase text-amber-600">Pendiente</span>`;
+                        return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                            <span class="text-xs font-bold text-slate-600">${nombreMes} ${c.anio}</span>
+                            <span class="text-xs font-black text-slate-700">$${Number(c.monto).toLocaleString('es-MX')}</span>
+                            ${badgePago}
+                        </div>`;
+                    }).join('') || '<p class="text-[11px] text-slate-400 font-bold py-2">Sin cobros generados todavía.</p>';
+
+                    return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div>
+                                <p class="font-black text-slate-800">${p.concepto}</p>
+                                <p class="text-[10px] text-slate-400 font-bold">Se cobra el día ${p.dia_generacion} de cada mes</p>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                ${badgeActiva}
+                                <p class="text-lg font-black text-slate-800 mt-1">$${Number(p.monto_mensual).toLocaleString('es-MX', {minimumFractionDigits: 2})}<span class="text-[10px] text-slate-400 font-bold">/mes</span></p>
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-100 pt-3">
+                            <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Historial de cobros</p>
+                            ${filasCobros}
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                cont.innerHTML = '<p class="text-center text-red-500 font-bold py-8">Error al conectar con el servidor.</p>';
+            }
+        }
+
+        // ================================================================
+        // OTROS SISTEMAS (módulos que este cliente tiene contratados) —
+        // de solo lectura, el cliente ve el estatus pero no puede editar.
+        // ================================================================
+        let modulosClienteGlobal = [];
+
+        async function verificarModulosDelCliente() {
+            try {
+                const res = await fetch(`../api/obtener_modulos_cliente.php?empresa_id=${empresaId}`);
+                const data = await res.json();
+                if (!data.error && data.modulos && data.modulos.length > 0) {
+                    document.getElementById('nav-cliente-modulos').classList.remove('hidden');
+                    modulosClienteGlobal = data.modulos;
+                }
+            } catch (e) {}
+        }
+
+        async function cargarModulosDelCliente() {
+            const cont = document.getElementById('grid-cliente-modulos');
+            document.getElementById('vista-cliente-inventario-modulo').classList.add('hidden');
+            document.getElementById('vista-cliente-grid-modulos').classList.remove('hidden');
+            cont.innerHTML = '<p class="text-slate-400 font-bold col-span-full text-center py-8">Cargando...</p>';
+
+            if (modulosClienteGlobal.length === 0) {
+                cont.innerHTML = '<p class="text-slate-400 font-bold col-span-full text-center py-8">No tienes otros sistemas contratados por ahora.</p>';
+                return;
+            }
+            cont.innerHTML = modulosClienteGlobal.map(m => `
+                <div onclick="abrirInventarioModuloCliente(${m.id})" class="bg-white rounded-2xl border border-slate-200 p-5 cursor-pointer hover:border-blue-400 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-3"><i class="ph-bold ${m.icono} text-2xl"></i></div>
+                    <h3 class="font-black text-slate-800 mb-1">${m.nombre}</h3>
+                    <p class="text-xs text-slate-400 font-medium">${m.descripcion || ''}</p>
+                </div>`).join('');
+        }
+
+        async function abrirInventarioModuloCliente(moduloId) {
+            const modulo = modulosClienteGlobal.find(m => m.id === moduloId);
+            if (!modulo) return;
+
+            document.getElementById('vista-cliente-grid-modulos').classList.add('hidden');
+            document.getElementById('vista-cliente-inventario-modulo').classList.remove('hidden');
+            document.getElementById('titulo-cliente-modulo-activo').innerText = modulo.nombre;
+
+            const tbody = document.getElementById('tbody-cliente-inventario-modulo');
+            tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>';
+            try {
+                const res = await fetch(`../api/obtener_equipos_generico.php?modulo_id=${moduloId}`);
+                const data = await res.json();
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">Todavía no hay equipos registrados.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.datos.map(eq => {
+                    const colorEstatus = eq.estatus === 'Operativo' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700';
+                    return `<tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-4 font-black text-slate-800">${eq.codigo_qr}</td>
+                        <td class="p-4 text-xs text-slate-500">${eq.ubicacion || 'General'}${eq.zona ? ` <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[9px] font-black uppercase">Zona ${eq.zona}</span>` : ''}</td>
+                        <td class="p-4 text-center"><span class="${colorEstatus} px-2 py-1 rounded text-[10px] font-black uppercase">${eq.estatus}</span></td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-8 text-center text-red-500 font-bold">Error de conexión.</td></tr>';
+            }
+        }
+
+        async function cargarMiInventario() {
+            const tbody = document.getElementById('tabla-mi-inventario');
+            tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold"><i class="ph-bold ph-spinner animate-spin text-2xl mb-2"></i><br>Sincronizando con el taller...</td></tr>';
+            
+            try {
+                // Reutilizamos el endpoint inteligente que hicimos en pasos anteriores
+                const res = await fetch(`../api/obtener_inventario.php?empresa_id=${empresaId}&taller_id=${tallerId}`);
+                const data = await res.json();
+                
+                if (data.error || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">No tienes equipos registrados.</td></tr>'; 
+                    return;
+                }
+
+                // Cálculos en vivo para los KPIs
+                let total = data.datos.length;
+                let operativos = 0;
+                let mantenimiento = 0;
+
+                tbody.innerHTML = data.datos.map(ext => {
+                    if (ext.estatus === 'Operativo') operativos++;
+                    else mantenimiento++;
+
+                    let colorEstatus = ext.estatus === 'Operativo' ? 'text-emerald-700 bg-emerald-100' : 'text-amber-700 bg-amber-100';
+                    let iconoEstatus = ext.estatus === 'Operativo' ? 'ph-check-circle' : 'ph-wrench';
+
+                    return `
+                    <tr class="hover:bg-slate-50 transition-colors fila-equipo">
+                        <td class="p-4 font-black text-slate-800 qr-text">${ext.codigo_qr}</td>
+                        <td class="p-4 text-xs font-bold text-slate-600">${ext.tipo_agente} - ${ext.capacidad}</td>
+                        <td class="p-4 text-xs text-slate-500">${ext.ubicacion_especifica || 'General'}${ext.zona ? ` <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[9px] font-black uppercase">Zona ${ext.zona}</span>` : ''}</td>
+                        <td class="p-4 text-xs text-center font-bold text-slate-500">${ext.ultima_recarga || 'Sin dato'}</td>
+                        <td class="p-4 text-center">
+                            <span class="${colorEstatus} px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1">
+                                <i class="ph-fill ${iconoEstatus}"></i> ${ext.estatus}
+                            </span>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+                // Actualizar KPIs visuales
+                document.getElementById('kpi-total').innerText = total;
+                document.getElementById('kpi-operativos').innerText = operativos;
+                document.getElementById('kpi-mantenimiento').innerText = mantenimiento;
+
+            } catch (error) { 
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500 font-bold">Error al conectar con el servidor.</td></tr>'; 
+            }
+        }
+
+        function descargarMiDictamen() {
+            // Usa el mismo generador de PDF que el administrador, ¡ahorramos código!
+            window.open(`../api/generar_dictamen.php?empresa_id=${empresaId}`, '_blank');
+        }
+
+        function filtrarTabla() {
+            const filtro = document.getElementById('buscador').value.toLowerCase();
+            const filas = document.querySelectorAll('.fila-equipo');
+            filas.forEach(fila => {
+                const textoQR = fila.querySelector('.qr-text').innerText.toLowerCase();
+                fila.style.display = textoQR.includes(filtro) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

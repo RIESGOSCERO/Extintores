@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crea tu cuenta — Riesgos Cero</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl p-8">
+        <h2 class="text-2xl font-black text-slate-900 mb-1">Crea tu cuenta</h2>
+        <p class="text-xs text-slate-500 mb-6">14 días de prueba gratis. No se te cobra nada — ni ahora ni durante la prueba.</p>
+
+        <form id="formRegistro" onsubmit="event.preventDefault(); registrarse();" class="space-y-4">
+            <input type="text" id="r-nombre-taller" placeholder="Nombre de tu taller" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+
+            <div class="border-t pt-4"><label class="text-[10px] font-black text-slate-400 uppercase block mb-3 text-center">Tus datos</label></div>
+            <input type="text" id="r-admin-nombre" placeholder="Tu nombre completo" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+            <input type="email" id="r-admin-email" placeholder="Correo electrónico" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+            <div>
+                <input type="tel" id="r-telefono" placeholder="WhatsApp con código de país. Ej: 5218112345678" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                <p class="text-[9px] text-slate-400 mt-1 px-1">México: 521 + tu número a 10 dígitos.</p>
+            </div>
+            <input type="password" id="r-admin-pass" placeholder="Crea una contraseña" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+
+            <!-- Honeypot anti-spam: invisible para humanos -->
+            <input type="text" id="r-sitio-web" name="sitio_web" style="position:absolute; left:-9999px" tabindex="-1" autocomplete="off">
+
+            <div class="border-t pt-4"><label class="text-[10px] font-black text-slate-400 uppercase block mb-3 text-center">Elige tu plan</label></div>
+            <select id="r-plan-id" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                <option value="">Cargando planes...</option>
+            </select>
+            <p class="text-[10px] text-slate-400 text-center">No se pide tarjeta para empezar. Al terminar tu prueba, te contactaremos para activar el pago.</p>
+
+            <p id="mensaje" class="text-xs font-bold text-center"></p>
+            <button type="submit" id="btn-registro" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl hover:bg-blue-900 transition-all">CREAR MI CUENTA</button>
+            <a href="index.html" class="block text-center text-xs font-bold text-slate-400 hover:text-slate-600">Ya tengo cuenta, iniciar sesión</a>
+        </form>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('api/obtener_planes_publico.php');
+                const data = await res.json();
+                const select = document.getElementById('r-plan-id');
+                if (!data.error && data.planes.length) {
+                    select.innerHTML = '<option value="">Selecciona un plan...</option>' + data.planes.map(p =>
+                        `<option value="${p.id}">${p.nombre} — $${(p.precio_centavos / 100).toFixed(2)} MXN/mes</option>`
+                    ).join('');
+                } else {
+                    select.innerHTML = '<option value="">No hay planes disponibles, contáctanos</option>';
+                }
+            } catch (e) {
+                document.getElementById('r-plan-id').innerHTML = '<option value="">Error al cargar planes</option>';
+            }
+        });
+
+        async function registrarse() {
+            const btn = document.getElementById('btn-registro');
+            const mensaje = document.getElementById('mensaje');
+
+            if (document.getElementById('r-sitio-web').value) return; // honeypot activado
+
+            btn.disabled = true;
+            mensaje.style.color = '#1e3a8a';
+            mensaje.innerText = 'Creando tu cuenta...';
+
+            try {
+                const res = await fetch('api/registro_publico_taller.php', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        nombre_taller: document.getElementById('r-nombre-taller').value,
+                        admin_nombre: document.getElementById('r-admin-nombre').value,
+                        admin_email: document.getElementById('r-admin-email').value,
+                        telefono: document.getElementById('r-telefono').value,
+                        admin_pass: document.getElementById('r-admin-pass').value,
+                        plan_id: document.getElementById('r-plan-id').value,
+                        sitio_web: document.getElementById('r-sitio-web').value
+                    })
+                });
+                const data = await res.json();
+                mensaje.innerText = data.mensaje;
+                mensaje.style.color = data.error ? 'red' : '#10b981';
+                if (!data.error) setTimeout(() => { window.location.href = 'index.html?login=1'; }, 2000);
+            } catch (e) {
+                mensaje.style.color = 'red'; mensaje.innerText = 'Error de red.';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

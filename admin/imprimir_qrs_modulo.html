@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impresión de QRs - Riesgos Cero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; margin: 0; padding: 20px; }
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none !important; }
+            .grid-qrs { page-break-inside: auto; }
+            .etiqueta { page-break-inside: avoid; }
+        }
+        .titulo-cliente { max-width: 1000px; margin: 30px auto 10px auto; font-size: 14px; font-weight: 900; text-transform: uppercase; color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 6px; }
+        .grid-qrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+        .etiqueta { background: white; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 15px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .qr-container { margin: 10px 0; }
+        .qr-container img { margin: 0 auto; }
+        .folio { font-size: 16px; font-weight: 900; color: #0f172a; margin: 0; }
+        .info { font-size: 10px; color: #64748b; margin-top: 5px; font-weight: 700; text-transform: uppercase; }
+        .header-bar { max-width: 1000px; margin: 0 auto 20px auto; background: #1e3a8a; color: white; padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-imprimir { background: #10b981; border: none; padding: 10px 20px; color: white; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-imprimir:hover { background: #059669; }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar no-print">
+        <div>
+            <h2 id="titulo-header" style="margin:0; font-size:18px;">Generador de Etiquetas QR</h2>
+            <p style="margin:0; font-size:12px; color:#93c5fd;">Equipos registrados en este módulo</p>
+        </div>
+        <button class="btn-imprimir" onclick="window.print()">🖨️ Imprimir QRs</button>
+    </div>
+
+    <div id="contenedor-qrs">
+        <p style="text-align: center;">Cargando...</p>
+    </div>
+
+    <script>
+        function parametro(nombre) {
+            return new URLSearchParams(window.location.search).get(nombre);
+        }
+
+        async function generarQRs() {
+            const moduloId = parametro('modulo_id');
+            const empresaId = parametro('empresa_id'); // opcional: si viene, filtra a un solo cliente
+            const cont = document.getElementById('contenedor-qrs');
+
+            if (!moduloId) { cont.innerHTML = '<p style="text-align:center; color:red;">Falta indicar el módulo.</p>'; return; }
+
+            try {
+                let url = `../api/obtener_equipos_generico.php?modulo_id=${moduloId}`;
+                if (empresaId) url += `&empresa_id=${empresaId}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    cont.innerHTML = '<p style="text-align:center;">No hay equipos registrados todavía.</p>';
+                    return;
+                }
+
+                if (data.datos[0]) document.getElementById('titulo-header').innerText = 'QRs — ' + (data.datos[0].nombre_comercial || 'Equipos');
+
+                cont.innerHTML = '';
+                let clienteAnterior = null;
+                let gridActual = null;
+
+                data.datos.forEach(eq => {
+                    if (eq.nombre_comercial !== clienteAnterior) {
+                        const titulo = document.createElement('div');
+                        titulo.className = 'titulo-cliente';
+                        titulo.innerText = eq.nombre_comercial;
+                        cont.appendChild(titulo);
+
+                        gridActual = document.createElement('div');
+                        gridActual.className = 'grid-qrs';
+                        cont.appendChild(gridActual);
+                        clienteAnterior = eq.nombre_comercial;
+                    }
+
+                    const divEtiqueta = document.createElement('div');
+                    divEtiqueta.className = 'etiqueta';
+
+                    const pFolio = document.createElement('p');
+                    pFolio.className = 'folio';
+                    pFolio.innerText = eq.codigo_qr;
+
+                    const divQr = document.createElement('div');
+                    divQr.className = 'qr-container';
+
+                    const pInfo = document.createElement('p');
+                    pInfo.className = 'info';
+                    pInfo.innerText = eq.ubicacion || 'General';
+
+                    divEtiqueta.appendChild(pFolio);
+                    divEtiqueta.appendChild(divQr);
+                    divEtiqueta.appendChild(pInfo);
+                    gridActual.appendChild(divEtiqueta);
+
+                    new QRCode(divQr, {
+                        text: eq.codigo_qr, width: 120, height: 120,
+                        colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
+                    });
+                });
+
+            } catch (error) {
+                cont.innerHTML = '<p style="color:red; text-align:center;">Error de conexión.</p>';
+            }
+        }
+
+        window.onload = generarQRs;
+    </script>
+</body>
+</html>

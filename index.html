@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Riesgos Cero — Software para talleres de mantenimiento de extintores (NOM-154)</title>
+<meta name="description" content="Digitaliza tu taller de extintores: inventario con QR, app móvil para técnicos, cotizaciones con seguimiento, pólizas con cobro automático, portal para tus clientes y WhatsApp automatizado. Prueba gratis 14 días.">
+<meta property="og:title" content="Riesgos Cero — Software para talleres de extintores">
+<meta property="og:description" content="Deja el Excel y las libretas. Administra tu taller de principio a fin: inventario con QR, cotizaciones, pólizas y más.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .fade-in { animation: fadeIn .4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .glow { background: radial-gradient(60% 60% at 50% 0%, rgba(16,185,129,.18), transparent 70%); }
+  .gradiente-oscuro { background: linear-gradient(180deg, #0f172a 0%, #111827 100%); }
+  .toggle-bola { transition: transform .2s ease; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .icono-faq { transform: rotate(45deg); }
+</style>
+</head>
+<body class="text-slate-800 antialiased bg-white">
+
+  <!-- ============================================================
+       BARRA DE OFERTA DE LANZAMIENTO
+       ============================================================ -->
+  <div class="bg-emerald-600 text-white text-center py-2.5 px-4 text-xs md:text-sm font-black">
+    🚀 Precio de lanzamiento — congelado de por vida para los primeros talleres que se registren. <a href="#planes" class="underline underline-offset-2">Ver planes</a>
+  </div>
+
+  <!-- ============================================================
+       NAV
+       ============================================================ -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-[#10b981] rounded-xl flex items-center justify-center shadow-sm"><i class="ph-bold ph-shield-check text-white text-xl"></i></div>
+        <span class="font-black text-lg tracking-tight text-slate-900">Riesgos Cero</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-500">
+        <a href="#caracteristicas" class="hover:text-slate-900 transition">Características</a>
+        <a href="#como-funciona" class="hover:text-slate-900 transition">Cómo funciona</a>
+        <a href="#planes" class="hover:text-slate-900 transition">Planes</a>
+        <a href="#faq" class="hover:text-slate-900 transition">Preguntas</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button onclick="abrirLogin()" class="text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2.5 transition">Iniciar Sesión</button>
+        <a href="registro.html" class="bg-[#1e3a8a] text-white font-black text-sm px-5 py-2.5 rounded-xl hover:bg-blue-900 transition shadow-sm">Prueba Gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="relative overflow-hidden gradiente-oscuro text-white">
+    <div class="absolute inset-0 glow"></div>
+    <div class="relative max-w-5xl mx-auto px-5 md:px-8 pt-16 pb-24 text-center">
+      <span class="inline-flex items-center gap-2 bg-white/10 border border-white/10 text-emerald-300 text-[11px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-6">
+        <i class="ph-fill ph-sparkle"></i> Hecho para talleres de extintores en México
+      </span>
+      <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
+        Deja el Excel y las libretas.<br class="hidden md:block">
+        Administra tu taller <span class="text-emerald-400">de principio a fin.</span>
+      </h1>
+      <p class="text-slate-300 text-lg md:text-xl font-medium max-w-2xl mx-auto mb-10 leading-relaxed">
+        Inventario con QR, técnicos auditando desde el celular (hasta sin señal), cotizaciones que se cobran solas, y tus clientes viendo todo en su propio portal — sin volver a perder una venta por falta de seguimiento.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="registro.html" class="w-full sm:w-auto bg-[#10b981] text-white font-black px-8 py-4 rounded-xl hover:bg-emerald-600 transition shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2">
+          Empieza gratis 14 días <i class="ph-bold ph-arrow-right"></i>
+        </a>
+        <button onclick="abrirLogin()" class="w-full sm:w-auto bg-white/5 border border-white/15 text-white font-bold px-8 py-4 rounded-xl hover:bg-white/10 transition">
+          Ya tengo cuenta
+        </button>
+      </div>
+      <p class="text-slate-500 text-xs font-bold mt-5 uppercase tracking-widest">Sin tarjeta de crédito · Cancela cuando quieras</p>
+
+      <!-- Barra de confianza -->
+      <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mt-12 pt-8 border-t border-white/10">
+        <div class="flex items-center gap-2 text-slate-400 text-xs font-bold"><i class="ph-fill ph-map-pin text-emerald-400"></i> Hecho en México</div>
+        <div class="flex items-center gap-2 text-slate-400 text-xs font-bold"><i class="ph-fill ph-certificate text-emerald-400"></i> Pensado para NOM-154</div>
+        <div class="flex items-center gap-2 text-slate-400 text-xs font-bold"><i class="ph-fill ph-lock-key text-emerald-400"></i> Tus datos, aislados por taller</div>
+        <div class="flex items-center gap-2 text-slate-400 text-xs font-bold"><i class="ph-fill ph-headset text-emerald-400"></i> Soporte directo por WhatsApp</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PROBLEMA / EMPATÍA
+       ============================================================ -->
+  <section class="max-w-5xl mx-auto px-5 md:px-8 py-16 md:py-20 text-center">
+    <h2 class="text-2xl md:text-3xl font-black text-slate-900 mb-4">¿Te suena familiar?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 text-left">
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100">
+        <i class="ph-fill ph-file-x text-red-500 text-3xl mb-3"></i>
+        <p class="font-bold text-slate-700 text-sm leading-relaxed">"No sé cuántos extintores le tengo pendientes a cada cliente, ni cuáles ya vencieron."</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100">
+        <i class="ph-fill ph-clock-countdown text-amber-500 text-3xl mb-3"></i>
+        <p class="font-bold text-slate-700 text-sm leading-relaxed">"Mando una cotización por WhatsApp y ya nunca sé si el cliente la vio, ni le doy seguimiento."</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100">
+        <i class="ph-fill ph-note-pencil text-blue-500 text-3xl mb-3"></i>
+        <p class="font-bold text-slate-700 text-sm leading-relaxed">"Mis técnicos llenan hojas de papel en campo y luego alguien las tiene que capturar a mano."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CARACTERÍSTICAS
+       ============================================================ -->
+  <section id="caracteristicas" class="bg-slate-50 py-20 md:py-24 border-y border-slate-100">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="text-center mb-14">
+        <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Todo en un solo lugar</span>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">De extintores a todos tus sistemas contra incendio</h2>
+        <p class="text-slate-500 font-medium mt-3 max-w-xl mx-auto">No te quedas solo con extintores — administra hidrantes, alarma, bombas y más, todo desde el mismo lugar.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-qr-code text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Inventario con QR</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Cada extintor con su folio único, ubicación, zona y fecha de vencimiento — organizado por cliente, siempre a la mano.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-device-mobile text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">App para tus técnicos</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Escanean el QR, llenan el checklist de 13 puntos, firman en pantalla — funciona hasta sin señal en sótanos y bodegas.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-file-pdf text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Dictámenes profesionales</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">PDF con tu marca y el logo de tu cliente, listo para entregar — se genera solo con el resultado de cada inspección.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-kanban text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Cotizaciones con seguimiento</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Un pipeline tipo CRM: enviada, aprobada, agendada, cobrada — nunca más se te pierde una venta por falta de seguimiento.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-repeat text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Pólizas con cobro automático</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Ofrece mantenimiento mensual a tus clientes y deja que el sistema genere el cobro y el aviso solo, cada mes.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-teal-100 text-teal-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-users-three text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Portal para tus clientes</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Cada cliente ve sus equipos, aprueba cotizaciones y descarga su dictamen — sin llamarte a preguntar.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-green-100 text-green-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-whatsapp-logo text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Avisos por WhatsApp</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Recordatorios de vencimiento y cobros de póliza, mandados solos desde tu propio número de WhatsApp.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 hover:border-emerald-300 hover:shadow-md transition">
+          <div class="w-11 h-11 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-chart-line-up text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Indicadores reales</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Ingresos, % de cumplimiento y ranking de técnicos — para saber cómo va tu negocio sin adivinar.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border-2 border-amber-200 hover:border-amber-400 hover:shadow-md transition relative">
+          <span class="absolute -top-2.5 right-4 bg-amber-500 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Nuevo</span>
+          <div class="w-11 h-11 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-wrench text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Más allá de extintores</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Hidrantes, alarma contra incendio, bombas diésel y jockey, lámparas de emergencia y equipo ERA — todo con su propio checklist, QR y dictamen.</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border-2 border-amber-200 hover:border-amber-400 hover:shadow-md transition relative">
+          <span class="absolute -top-2.5 right-4 bg-amber-500 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Nuevo</span>
+          <div class="w-11 h-11 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mb-4"><i class="ph-bold ph-shopping-cart-simple text-xl"></i></div>
+          <h3 class="font-black text-slate-800 mb-1.5">Cotizaciones desde campo</h3>
+          <p class="text-xs text-slate-500 font-medium leading-relaxed">Tu técnico marca "esto necesita cotizarse" en cualquier sistema, y se acumula por mes de servicio — armas la cotización completa sin perseguir notas sueltas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PANELES POR MÓDULO (cada sistema, con su propio detalle)
+       ============================================================ -->
+  <section class="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-24">
+    <div class="text-center mb-14">
+      <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Un sistema por cada necesidad</span>
+      <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Cada equipo, con su propio checklist</h2>
+      <p class="text-slate-500 font-medium mt-3 max-w-xl mx-auto">No es un formulario genérico — cada sistema tiene los puntos de revisión reales que ya usas en campo.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-gradient-to-br from-red-50 to-white p-5 rounded-2xl border border-red-100">
+        <i class="ph-bold ph-fire-extinguisher text-2xl text-red-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Extintores</h4>
+        <p class="text-[11px] text-slate-500 font-medium">13 puntos de revisión, recarga y prueba hidrostática.</p>
+      </div>
+      <div class="bg-gradient-to-br from-blue-50 to-white p-5 rounded-2xl border border-blue-100">
+        <i class="ph-bold ph-drop text-2xl text-blue-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Hidrantes</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Cañones/monitores, gabinetes y tomas siamesas.</p>
+      </div>
+      <div class="bg-gradient-to-br from-amber-50 to-white p-5 rounded-2xl border border-amber-100">
+        <i class="ph-bold ph-lightbulb text-2xl text-amber-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Lámparas de Emergencia</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Voltaje, batería, soportería y funcionamiento.</p>
+      </div>
+      <div class="bg-gradient-to-br from-rose-50 to-white p-5 rounded-2xl border border-rose-100">
+        <i class="ph-bold ph-bell-ringing text-2xl text-rose-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Alarma contra Incendio</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Detectores de humo, calor, sirenas y estrobos por zona.</p>
+      </div>
+      <div class="bg-gradient-to-br from-slate-100 to-white p-5 rounded-2xl border border-slate-200">
+        <i class="ph-bold ph-engine text-2xl text-slate-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Bomba Diésel</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Presión, arranque automático, baterías y simulación de fallas.</p>
+      </div>
+      <div class="bg-gradient-to-br from-indigo-50 to-white p-5 rounded-2xl border border-indigo-100">
+        <i class="ph-bold ph-gauge text-2xl text-indigo-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Bomba Jockey</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Presión de arranque/paro, voltajes y estado del tablero.</p>
+      </div>
+      <div class="bg-gradient-to-br from-teal-50 to-white p-5 rounded-2xl border border-teal-100">
+        <i class="ph-bold ph-wind text-2xl text-teal-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">Equipo ERA</h4>
+        <p class="text-[11px] text-slate-500 font-medium">PSI, minutos de autonomía, recarga y prueba hidrostática.</p>
+      </div>
+      <div class="bg-gradient-to-br from-emerald-50 to-white p-5 rounded-2xl border border-emerald-100">
+        <i class="ph-bold ph-plus-circle text-2xl text-emerald-600 mb-2"></i>
+        <h4 class="font-black text-slate-800 text-sm mb-1">¿Necesitas otro?</h4>
+        <p class="text-[11px] text-slate-500 font-medium">Agregamos módulos nuevos según lo que tu taller ofrezca.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CÓMO FUNCIONA
+       ============================================================ -->
+  <section id="como-funciona" class="max-w-5xl mx-auto px-5 md:px-8 py-20 md:py-24">
+    <div class="text-center mb-14">
+      <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Empieza hoy mismo</span>
+      <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Tres pasos, y ya estás operando</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto bg-[#1e3a8a] text-white rounded-2xl flex items-center justify-center font-black text-xl mb-4">1</div>
+        <h3 class="font-black text-slate-800 mb-2">Crea tu cuenta</h3>
+        <p class="text-sm text-slate-500 font-medium leading-relaxed">Regístrate en dos minutos. 14 días de prueba gratis, sin tarjeta de crédito.</p>
+      </div>
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto bg-[#1e3a8a] text-white rounded-2xl flex items-center justify-center font-black text-xl mb-4">2</div>
+        <h3 class="font-black text-slate-800 mb-2">Da de alta clientes y equipos</h3>
+        <p class="text-sm text-slate-500 font-medium leading-relaxed">Uno por uno, o carga masiva por Excel si ya tienes el inventario armado.</p>
+      </div>
+      <div class="text-center">
+        <div class="w-14 h-14 mx-auto bg-[#1e3a8a] text-white rounded-2xl flex items-center justify-center font-black text-xl mb-4">3</div>
+        <h3 class="font-black text-slate-800 mb-2">Manda a tus técnicos a campo</h3>
+        <p class="text-sm text-slate-500 font-medium leading-relaxed">Escanean el QR de cada equipo y el dictamen se genera solo, con firma incluida.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ASÍ SE VE POR DENTRO (mockups reales de las 3 pantallas clave)
+       ============================================================ -->
+  <section class="bg-slate-50 py-20 md:py-24 border-y border-slate-100 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="text-center mb-14">
+        <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Así se ve por dentro</span>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Nada de maquetas — así luce el sistema real</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <!-- Mockup 1: Panel Admin - Otros Sistemas -->
+        <div>
+          <div class="rounded-2xl shadow-2xl border border-slate-200 overflow-hidden bg-white">
+            <div class="bg-slate-100 px-4 py-2.5 flex items-center gap-1.5 border-b border-slate-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="ml-3 text-[10px] text-slate-400 font-bold">riesgoscero.org/admin</span>
+            </div>
+            <div class="p-5 bg-slate-50">
+              <p class="text-[10px] font-black text-slate-400 uppercase mb-3">Otros Sistemas</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-xl border border-slate-200 p-3"><i class="ph-bold ph-drop text-lg text-blue-600"></i><p class="text-[9px] font-black text-slate-700 mt-1">Hidrantes</p></div>
+                <div class="bg-white rounded-xl border-2 border-emerald-400 p-3 shadow-sm"><i class="ph-bold ph-bell-ringing text-lg text-rose-600"></i><p class="text-[9px] font-black text-slate-700 mt-1">Alarma</p></div>
+                <div class="bg-white rounded-xl border border-slate-200 p-3"><i class="ph-bold ph-engine text-lg text-slate-600"></i><p class="text-[9px] font-black text-slate-700 mt-1">Bomba Diésel</p></div>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 mt-3 overflow-hidden">
+                <div class="bg-slate-800 text-white text-[8px] font-black uppercase px-3 py-2 grid grid-cols-3"><span>Folio</span><span>Ubicación</span><span class="text-right">Estatus</span></div>
+                <div class="px-3 py-1.5 grid grid-cols-3 text-[9px] font-bold text-slate-600 border-t border-slate-100"><span>ALAR-014</span><span>Pasillo Sistemas</span><span class="text-right"><span class="bg-emerald-100 text-emerald-700 px-1.5 rounded text-[8px]">Operativo</span></span></div>
+                <div class="px-3 py-1.5 grid grid-cols-3 text-[9px] font-bold text-slate-600 border-t border-slate-100"><span>ALAR-027</span><span>Comedor Resinas</span><span class="text-right"><span class="bg-red-100 text-red-700 px-1.5 rounded text-[8px]">Mantenim.</span></span></div>
+                <div class="px-3 py-1.5 grid grid-cols-3 text-[9px] font-bold text-slate-600 border-t border-slate-100"><span>ALAR-031</span><span>Recepción RH</span><span class="text-right"><span class="bg-emerald-100 text-emerald-700 px-1.5 rounded text-[8px]">Operativo</span></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-xs font-bold text-slate-500 mt-4">Panel del taller — inventario de cualquier sistema, agrupado por cliente</p>
+        </div>
+
+        <!-- Mockup 2: App técnico (celular) -->
+        <div class="flex flex-col items-center">
+          <div class="w-[220px] rounded-[2rem] shadow-2xl border-8 border-slate-900 overflow-hidden bg-white">
+            <div class="bg-slate-900 h-5 flex items-center justify-center"><div class="w-16 h-2.5 bg-slate-800 rounded-full"></div></div>
+            <div class="p-3 bg-slate-50">
+              <p class="text-[8px] font-black text-slate-400 uppercase">Alarma contra Incendio</p>
+              <p class="text-xs font-black text-slate-900 mb-2">FOLIO: ALAR-027</p>
+              <div class="space-y-1.5">
+                <div class="bg-white rounded-lg p-1.5 flex items-center justify-between border border-slate-100"><span class="text-[8px] font-bold text-slate-600">Cobertura</span><span class="bg-emerald-500 text-white text-[7px] font-black px-1.5 py-0.5 rounded">Bien</span></div>
+                <div class="bg-white rounded-lg p-1.5 flex items-center justify-between border border-slate-100"><span class="text-[8px] font-bold text-slate-600">Sensibilidad</span><span class="bg-emerald-500 text-white text-[7px] font-black px-1.5 py-0.5 rounded">Bien</span></div>
+                <div class="bg-white rounded-lg p-1.5 flex items-center justify-between border border-slate-100"><span class="text-[8px] font-bold text-slate-600">Funciona</span><span class="bg-red-500 text-white text-[7px] font-black px-1.5 py-0.5 rounded">Mal</span></div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5 mt-2"><p class="text-[7px] font-black text-amber-800">🛒 ¿Esto necesita cotizarse?</p></div>
+              <div class="bg-slate-900 text-white text-center rounded-lg py-2 mt-2 text-[8px] font-black uppercase">Guardar Inspección</div>
+            </div>
+          </div>
+          <p class="text-center text-xs font-bold text-slate-500 mt-4">App del técnico — checklist real de cada sistema, offline en campo</p>
+        </div>
+
+        <!-- Mockup 3: Dictamen PDF -->
+        <div>
+          <div class="rounded-2xl shadow-2xl border border-slate-200 overflow-hidden bg-white">
+            <div class="bg-slate-100 px-4 py-2.5 flex items-center gap-1.5 border-b border-slate-200">
+              <i class="ph-bold ph-file-pdf text-red-500"></i>
+              <span class="text-[10px] text-slate-400 font-bold">Reporte_Alarma_incendio.pdf</span>
+            </div>
+            <div class="p-5">
+              <p class="text-center text-[10px] font-black text-blue-900 uppercase">Tu Taller</p>
+              <p class="text-center text-[9px] font-black text-red-600 uppercase mb-2">Alarma contra Incendio</p>
+              <div class="border border-slate-200 rounded overflow-hidden text-[7px]">
+                <div class="bg-blue-900 text-white grid grid-cols-6 font-black px-1.5 py-1"><span>Folio</span><span>Zona</span><span>Estatus</span><span>Cobert.</span><span>Sensib.</span><span>Funciona</span></div>
+                <div class="grid grid-cols-6 px-1.5 py-1 border-t border-slate-100 font-bold text-slate-600"><span>ALAR-014</span><span>1</span><span class="text-emerald-600">Aprobado</span><span class="text-emerald-600">OK</span><span class="text-emerald-600">OK</span><span class="text-emerald-600">OK</span></div>
+                <div class="grid grid-cols-6 px-1.5 py-1 border-t border-slate-100 font-bold text-slate-600"><span>ALAR-027</span><span>1</span><span class="text-amber-600">Condic.</span><span class="text-emerald-600">OK</span><span class="text-emerald-600">OK</span><span class="text-red-600">X</span></div>
+                <div class="grid grid-cols-6 px-1.5 py-1 border-t border-slate-100 font-bold text-slate-600"><span>ALAR-031</span><span>2</span><span class="text-emerald-600">Aprobado</span><span class="text-emerald-600">OK</span><span class="text-emerald-600">OK</span><span class="text-emerald-600">OK</span></div>
+              </div>
+              <p class="text-[7px] text-slate-400 font-bold italic mt-2">OK = Bien &nbsp; X = Mal &nbsp; — = No aplica</p>
+            </div>
+          </div>
+          <p class="text-center text-xs font-bold text-slate-500 mt-4">Dictamen en PDF — se genera solo, listo para entregar al cliente</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       POR QUÉ RIESGOS CERO (comparación honesta vs. alternativas)
+       ============================================================ -->
+  <section class="bg-slate-900 text-white py-20 md:py-24">
+    <div class="max-w-4xl mx-auto px-5 md:px-8 text-center">
+      <span class="text-emerald-400 font-black text-xs uppercase tracking-widest">Por qué Riesgos Cero</span>
+      <h2 class="text-3xl md:text-4xl font-black mt-2 mb-4">Precio fijo, no por técnico</h2>
+      <p class="text-slate-300 font-medium max-w-2xl mx-auto mb-12">La mayoría del software de inspección contra incendio en Estados Unidos cobra por cada técnico que usa el sistema — entre $10 y $79+ dólares por técnico, al mes. Si tu taller crece y contratas más gente, tu factura sube con ellos.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+          <p class="text-xs font-black text-slate-400 uppercase mb-2">Software típico (por técnico)</p>
+          <p class="text-3xl font-black text-slate-400 line-through">$30-$237 USD<span class="text-sm font-bold">/mes*</span></p>
+          <p class="text-[11px] text-slate-500 font-bold mt-2">*Con un equipo de 3 técnicos</p>
+        </div>
+        <div class="bg-emerald-500/10 border-2 border-emerald-500 rounded-2xl p-6">
+          <p class="text-xs font-black text-emerald-400 uppercase mb-2">Riesgos Cero (precio fijo)</p>
+          <p class="text-3xl font-black text-white">$1,199 MXN<span class="text-sm font-bold text-emerald-400">/mes</span></p>
+          <p class="text-[11px] text-emerald-400 font-bold mt-2">Hasta 3 técnicos incluidos, sin sorpresas</p>
+        </div>
+      </div>
+      <p class="text-slate-500 text-[11px] font-bold mt-8 max-w-xl mx-auto">Precios de referencia de plataformas como Array, Uptick, FireInspect y GoAudits, consultados públicamente. Los precios y planes pueden cambiar.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NOTA DEL FUNDADOR (confianza, etapa temprana)
+       ============================================================ -->
+  <section class="bg-blue-50 py-16 border-y border-blue-100">
+    <div class="max-w-3xl mx-auto px-5 md:px-8 text-center">
+      <i class="ph-fill ph-quotes text-blue-300 text-4xl mb-4"></i>
+      <p class="text-lg md:text-xl font-bold text-slate-700 leading-relaxed mb-4">
+        "Construí Riesgos Cero porque vi de cerca lo que vive un taller de extintores: hojas de papel, WhatsApp desordenado, ventas que se pierden por no dar seguimiento. Estamos empezando, y eso significa que cada taller que se une ahora ayuda a definir hacia dónde va el sistema — y se queda con el precio de lanzamiento para siempre."
+      </p>
+      <p class="text-sm font-black text-slate-900">— Fundador, Riesgos Cero</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PLANES: CALCULADORA "ARMA TU PLAN" POR MÓDULO
+       ============================================================ -->
+  <section id="planes" class="bg-slate-50 py-20 md:py-24 border-y border-slate-100">
+    <div class="max-w-4xl mx-auto px-5 md:px-8">
+      <div class="text-center mb-10">
+        <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Arma tu Plan</span>
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Paga solo por lo que tu taller ofrece</h2>
+        <p class="text-slate-500 font-medium mt-3 max-w-xl mx-auto">Extintores siempre incluido. Agrega solo los sistemas que de verdad manejas — nada de pagar por módulos que no vas a usar.</p>
+      </div>
+
+      <div class="bg-white rounded-[2rem] shadow-lg border border-slate-200 p-6 md:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+          <label class="flex items-center justify-between gap-3 bg-slate-100 rounded-xl p-4 cursor-not-allowed">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" checked disabled class="w-5 h-5 rounded text-emerald-600">
+              <span class="text-sm font-black text-slate-700">Extintores <span class="text-[10px] font-bold text-slate-400 uppercase">(base, incluido)</span></span>
+            </span>
+            <span class="text-sm font-black text-slate-500">$599</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="120" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Hidrantes — Cañón/Monitor</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$120</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="120" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Hidrantes — Gabinete</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$120</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="80" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Hidrantes — Toma Siamesa</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$80</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="100" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Lámparas de Emergencia</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$100</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="140" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Alarma contra Incendio</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$140</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="180" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Bomba Diésel</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$180</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="150" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Bomba Jockey</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$150</span>
+          </label>
+
+          <label class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-300 transition md:col-span-2">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="modulo-calc w-5 h-5 rounded text-emerald-600" data-precio="110" onchange="recalcularPlan()">
+              <span class="text-sm font-bold text-slate-700">Equipo de Respiración Autónoma (ERA)</span>
+            </span>
+            <span class="text-sm font-black text-slate-400">+$110</span>
+          </label>
+        </div>
+
+        <div id="bono-todo-incluido" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 text-center">
+          <p class="text-xs font-black text-amber-800">🎁 Con los 8 módulos, Indicadores + Marca Blanca + Soporte Prioritario van incluidos sin costo extra.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900 rounded-2xl p-6">
+          <div>
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tu precio estimado</p>
+            <p class="text-4xl font-black text-white">$<span id="precio-calculado">599</span><span class="text-base font-bold text-slate-400">/mes</span></p>
+          </div>
+          <a href="registro.html" class="w-full sm:w-auto bg-[#10b981] text-white font-black px-8 py-4 rounded-xl hover:bg-emerald-600 transition shadow-lg text-center whitespace-nowrap">Empezar con esto</a>
+        </div>
+        <p class="text-center text-[10px] text-slate-400 font-bold mt-4">Al registrarte eliges el plan más cercano a tu selección — ajustamos los módulos exactos contigo antes de tu primer cobro. Nunca se te cobra durante los 14 días de prueba.</p>
+      </div>
+
+      <div class="text-center mt-10">
+        <p class="text-sm text-slate-500 font-bold mb-3">¿Manejas varias sucursales o necesitas algo a la medida?</p>
+        <a href="mailto:jhernandez@riesgoscero.org" class="inline-block bg-white border-2 border-slate-200 text-slate-700 font-black px-6 py-3 rounded-xl hover:border-slate-400 transition text-sm">Contáctanos — Plan Empresarial</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FAQ
+       ============================================================ -->
+  <section id="faq" class="max-w-3xl mx-auto px-5 md:px-8 py-20 md:py-24">
+    <div class="text-center mb-12">
+      <span class="text-emerald-600 font-black text-xs uppercase tracking-widest">Preguntas frecuentes</span>
+      <h2 class="text-3xl md:text-4xl font-black text-slate-900 mt-2">Lo que más nos preguntan</h2>
+    </div>
+    <div class="space-y-3">
+      <details class="bg-slate-50 rounded-2xl p-5 group">
+        <summary class="flex items-center justify-between font-black text-sm text-slate-800">¿De verdad no piden tarjeta para la prueba?
+          <i class="ph-bold ph-plus icono-faq text-slate-400 transition-transform"></i>
+        </summary>
+        <p class="text-xs text-slate-500 font-medium mt-3 leading-relaxed">Así es. Te registras, usas el sistema 14 días completos, y solo si decides quedarte contratas un plan. No se te cobra nada automáticamente.</p>
+      </details>
+      <details class="bg-slate-50 rounded-2xl p-5 group">
+        <summary class="flex items-center justify-between font-black text-sm text-slate-800">¿Puedo cambiar de plan después?
+          <i class="ph-bold ph-plus icono-faq text-slate-400 transition-transform"></i>
+        </summary>
+        <p class="text-xs text-slate-500 font-medium mt-3 leading-relaxed">Sí, en cualquier momento. Si contrataste con el precio de lanzamiento, ese precio se queda congelado para tu plan aunque el sistema siga creciendo.</p>
+      </details>
+      <details class="bg-slate-50 rounded-2xl p-5 group">
+        <summary class="flex items-center justify-between font-black text-sm text-slate-800">¿Mis clientes y datos están seguros?
+          <i class="ph-bold ph-plus icono-faq text-slate-400 transition-transform"></i>
+        </summary>
+        <p class="text-xs text-slate-500 font-medium mt-3 leading-relaxed">Cada taller tiene su información completamente aislada de los demás — nadie más puede ver tus clientes, equipos ni cotizaciones.</p>
+      </details>
+      <details class="bg-slate-50 rounded-2xl p-5 group">
+        <summary class="flex items-center justify-between font-black text-sm text-slate-800">¿Necesito instalar algo?
+          <i class="ph-bold ph-plus icono-faq text-slate-400 transition-transform"></i>
+        </summary>
+        <p class="text-xs text-slate-500 font-medium mt-3 leading-relaxed">No. Todo funciona desde el navegador, en computadora o celular. La app del técnico incluso funciona sin señal en campo.</p>
+      </details>
+      <details class="bg-slate-50 rounded-2xl p-5 group">
+        <summary class="flex items-center justify-between font-black text-sm text-slate-800">¿Qué pasa si ya tengo mi inventario en Excel?
+          <i class="ph-bold ph-plus icono-faq text-slate-400 transition-transform"></i>
+        </summary>
+        <p class="text-xs text-slate-500 font-medium mt-3 leading-relaxed">Puedes cargarlo de golpe con nuestra plantilla de carga masiva — no tienes que capturar equipo por equipo.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA FINAL
+       ============================================================ -->
+  <section class="gradiente-oscuro text-white py-20 text-center relative overflow-hidden">
+    <div class="absolute inset-0 glow"></div>
+    <div class="relative max-w-2xl mx-auto px-5">
+      <h2 class="text-3xl md:text-4xl font-black mb-4">¿Listo para dejar de perseguir papeles?</h2>
+      <p class="text-slate-300 font-medium mb-8">Prueba Riesgos Cero gratis 14 días — sin tarjeta, sin compromiso, con precio de lanzamiento congelado de por vida.</p>
+      <a href="registro.html" class="inline-flex items-center gap-2 bg-[#10b981] text-white font-black px-8 py-4 rounded-xl hover:bg-emerald-600 transition shadow-lg">
+        Crear mi cuenta gratis <i class="ph-bold ph-arrow-right"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="bg-white py-10 border-t border-slate-100">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 bg-[#10b981] rounded-lg flex items-center justify-center"><i class="ph-bold ph-shield-check text-white text-sm"></i></div>
+        <span class="font-black text-sm text-slate-700">Riesgos Cero</span>
+      </div>
+      <p class="text-[11px] text-slate-400 font-bold uppercase tracking-widest">© 2026 Riesgos Cero — Plataforma NOM-154</p>
+      <button onclick="abrirLogin()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Iniciar Sesión</button>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       BOTÓN FLOTANTE DE WHATSAPP
+       Reemplaza el número de abajo (5210000000000) por tu WhatsApp real
+       ============================================================ -->
+  <a href="https://wa.me/5218143991661?text=Hola%2C%20quiero%20saber%20m%C3%A1s%20de%20Riesgos%20Cero"
+     target="_blank" rel="noopener"
+     class="fixed bottom-5 right-5 z-30 w-14 h-14 bg-emerald-500 rounded-full shadow-xl flex items-center justify-center hover:bg-emerald-600 transition hover:scale-105 active:scale-95">
+    <i class="ph-fill ph-whatsapp-logo text-white text-3xl"></i>
+  </a>
+
+  <!-- ============================================================
+       MODAL DE LOGIN (mismos IDs de siempre — assets/js/app.js no cambia)
+       ============================================================ -->
+  <div id="pantalla-login" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-4 fade-in">
+      <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl overflow-hidden relative fade-in">
+          <button onclick="cerrarLogin()" class="absolute top-5 right-5 text-slate-400 hover:text-red-500 transition z-10"><i class="ph-bold ph-x text-xl"></i></button>
+          <div class="p-8 md:p-10">
+              <div class="w-14 h-14 bg-[#10b981] rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                  <i class="ph-bold ph-shield-check text-3xl text-white"></i>
+              </div>
+              <div class="mb-8">
+                  <h2 class="font-black text-2xl text-slate-900 tracking-tight mb-1">Bienvenido de vuelta</h2>
+                  <p class="text-sm font-bold text-slate-500">Ingresa tus credenciales para continuar.</p>
+              </div>
+
+              <div class="space-y-5">
+                  <div>
+                      <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Correo Electrónico</label>
+                      <div class="relative">
+                          <i class="ph-bold ph-user absolute left-4 top-4 text-slate-400 text-xl"></i>
+                          <input type="email" id="login-email" placeholder="usuario@empresa.com" class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all shadow-sm">
+                      </div>
+                  </div>
+
+                  <div>
+                      <div class="flex justify-between items-center mb-2">
+                          <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest block">Contraseña</label>
+                          <button type="button" onclick="solicitarRecuperacion()" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors">¿Olvidaste tu clave?</button>
+                      </div>
+                      <div class="relative">
+                          <i class="ph-bold ph-lock-key absolute left-4 top-4 text-slate-400 text-xl"></i>
+                          <input type="password" id="login-pass" placeholder="••••••••" class="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all shadow-sm">
+                          <button type="button" onclick="const p=document.getElementById('login-pass'); p.type=p.type==='password'?'text':'password';" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600 transition-colors">
+                              <i class="ph-bold ph-eye text-xl"></i>
+                          </button>
+                      </div>
+                  </div>
+
+                  <p id="mensaje-login" class="text-xs font-bold text-center text-red-500 min-h-[16px] mt-2"></p>
+
+                  <button onclick="ejecutarLogin()" id="btn-login" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl hover:bg-blue-900 active:scale-95 transition-all shadow-lg shadow-blue-900/20 flex justify-center items-center gap-3 mt-2">
+                      INICIAR SESIÓN <i class="ph-bold ph-sign-in text-xl"></i>
+                  </button>
+
+                  <p class="text-center text-xs font-bold text-slate-400 pt-2">¿Todavía no tienes cuenta? <a href="registro.html" class="text-emerald-600 hover:underline">Prueba gratis 14 días</a></p>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <script src="assets/js/app.js?v=4.0"></script>
+  <script>
+    function abrirLogin() {
+        document.getElementById('pantalla-login').classList.remove('hidden');
+        document.getElementById('pantalla-login').classList.add('flex');
+    }
+    function cerrarLogin() {
+        document.getElementById('pantalla-login').classList.add('hidden');
+        document.getElementById('pantalla-login').classList.remove('flex');
+    }
+    if (new URLSearchParams(window.location.search).get('login') === '1') {
+        document.addEventListener('DOMContentLoaded', abrirLogin);
+    }
+
+    // Calculadora "Arma tu Plan": suma el precio base de extintores más
+    // cada módulo que el visitante marque, en vivo.
+    const PRECIO_BASE = 599;
+    function recalcularPlan() {
+        const checkboxes = document.querySelectorAll('.modulo-calc');
+        let total = PRECIO_BASE;
+        let seleccionados = 0;
+        checkboxes.forEach(cb => {
+            if (cb.checked) { total += parseInt(cb.dataset.precio, 10); seleccionados++; }
+        });
+        document.getElementById('precio-calculado').innerText = total.toLocaleString('es-MX');
+        document.getElementById('bono-todo-incluido').classList.toggle('hidden', seleccionados < checkboxes.length);
+    }
+  </script>
+</body>
+</html>

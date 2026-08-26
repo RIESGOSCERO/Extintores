@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Master - Riesgos Cero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; overflow: hidden; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex h-screen">
+
+    <!-- MENÚ LATERAL -->
+    <aside class="w-64 bg-[#1e1b4b] text-white flex flex-col hidden md:flex flex-shrink-0 shadow-2xl z-30 relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mr-16 -mt-16 w-32 h-32 rounded-full bg-indigo-500 opacity-20 blur-2xl"></div>
+        <div class="h-20 flex items-center gap-3 px-6 border-b border-indigo-900/50 relative z-10">
+            <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center shadow-lg"><i class="ph-bold ph-crown text-xl text-white"></i></div>
+            <div>
+                <h1 class="font-black text-lg tracking-tight leading-none text-white">SaaS Master</h1>
+                <p class="text-[9px] text-indigo-300 font-bold uppercase tracking-widest">Nivel 4 / Dios</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2 relative z-10">
+            <button onclick="cambiarVista('vista-talleres', this)" class="nav-btn w-full flex items-center gap-3 bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold text-sm shadow-sm transition"><i class="ph-bold ph-buildings text-lg"></i> Franquicias / Talleres</button>
+            <button onclick="cambiarVista('vista-planes', this); cargarPlanes();" class="nav-btn w-full flex items-center gap-3 text-indigo-200 hover:text-white hover:bg-indigo-900/50 px-4 py-3 rounded-xl font-bold text-sm transition"><i class="ph-bold ph-stack text-lg"></i> Planes y Precios</button>
+            <button onclick="cambiarVista('vista-finanzas', this); cargarFinanzas();" class="nav-btn w-full flex items-center gap-3 text-indigo-200 hover:text-white hover:bg-indigo-900/50 px-4 py-3 rounded-xl font-bold text-sm transition"><i class="ph-bold ph-credit-card text-lg"></i> Finanzas y Cobranza</button>
+            <button onclick="cambiarVista('vista-usuarios', this); cargarUsuariosGlobales();" class="nav-btn w-full flex items-center gap-3 text-indigo-200 hover:text-white hover:bg-indigo-900/50 px-4 py-3 rounded-xl font-bold text-sm transition"><i class="ph-bold ph-users-three text-lg"></i> Usuarios Globales</button>
+        </nav>
+        <div class="p-4 border-t border-indigo-900/50 relative z-10">
+            <button onclick="cerrarSesion()" class="w-full text-left text-indigo-300 hover:text-red-400 px-4 py-2 font-bold text-sm transition flex items-center gap-3"><i class="ph-bold ph-power text-lg"></i> Cerrar Sesión</button>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 bg-slate-50">
+        
+        <!-- ========================================================= -->
+        <!-- VISTA 1: TALLERES (INQUILINOS) -->
+        <!-- ========================================================= -->
+        <main id="vista-talleres" class="seccion-app flex-1 overflow-y-auto custom-scrollbar flex flex-col">
+            <header class="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+                <h2 class="text-xl font-black text-slate-800">Administración de Inquilinos B2B</h2>
+                <div class="flex gap-2">
+                    <button onclick="abrirModalWhatsappMaestro()" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-5 py-2.5 rounded-xl text-xs font-black shadow-sm hover:bg-emerald-100 flex items-center gap-2 tracking-widest uppercase transition-transform active:scale-95">
+                        <i class="ph-bold ph-whatsapp-logo"></i> Mi WhatsApp
+                    </button>
+                    <button onclick="abrirModalTaller()" class="bg-[#1e1b4b] text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-lg hover:bg-indigo-900 flex items-center gap-2 tracking-widest uppercase transition-transform active:scale-95">
+                        <i class="ph-bold ph-plus"></i> Nuevo Taller
+                    </button>
+                </div>
+            </header>
+            
+            <div class="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+                <!-- KPIs Talleres -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-gradient-to-br from-indigo-900 to-indigo-700 text-white p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center"><i class="ph-fill ph-chart-line-up text-2xl text-emerald-400"></i></div>
+                        <div><p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest">MRR (Ingreso Mensual)</p><h3 class="text-2xl font-black" id="kpi-mrr">$0</h3></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 border-l-4 border-l-indigo-600">
+                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-storefront text-2xl"></i></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Talleres</p><h3 class="text-3xl font-black text-slate-800" id="kpi-total">0</h3></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 border-l-4 border-l-emerald-500">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-check-circle text-2xl"></i></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Activos (Pagados)</p><h3 class="text-3xl font-black text-slate-800" id="kpi-activos">0</h3></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4 border-l-4 border-l-red-500">
+                        <div class="w-12 h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-prohibit text-2xl"></i></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Suspendidos</p><h3 class="text-3xl font-black text-slate-800" id="kpi-suspendidos">0</h3></div>
+                    </div>
+                </div>
+
+                <div class="relative w-full md:w-72">
+                    <i class="ph-bold ph-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" id="buscador-talleres" onkeyup="filtrarTalleres()" placeholder="Buscar taller o admin..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold shadow-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Tabla Talleres -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                        <h3 class="font-black text-slate-800 text-sm uppercase tracking-wider">Cartera de Suscriptores</h3>
+                        <button onclick="cargarTalleres()" class="text-slate-400 hover:text-indigo-600"><i class="ph-bold ph-arrows-clockwise text-xl"></i></button>
+                    </div>
+                    <div class="overflow-x-auto max-h-[60vh] custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                    <th class="p-4 font-black">ID / Taller</th>
+                                    <th class="p-4 font-black text-center">Plan Actual</th>
+                                    <th class="p-4 font-black">Uso del Plan</th>
+                                    <th class="p-4 font-black text-center">Estatus</th>
+                                    <th class="p-4 font-black text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-talleres" class="text-sm font-medium divide-y divide-slate-100">
+                                <tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- VISTA: PLANES Y PRECIOS -->
+        <!-- ========================================================= -->
+        <main id="vista-planes" class="seccion-app hidden flex-1 overflow-y-auto custom-scrollbar flex flex-col">
+            <header class="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+                <h2 class="text-xl font-black text-slate-800">Planes y Precios</h2>
+                <button onclick="cargarPlanes()" class="text-slate-400 hover:text-indigo-600"><i class="ph-bold ph-arrows-clockwise text-xl"></i></button>
+            </header>
+            <div class="p-6 md:p-8 max-w-7xl mx-auto w-full">
+                <div id="grid-planes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <p class="text-slate-400 font-bold col-span-full text-center py-8">Cargando planes...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 2: FINANZAS Y COBRANZA -->
+        <!-- ========================================================= -->
+        <main id="vista-finanzas" class="seccion-app hidden flex-1 overflow-y-auto custom-scrollbar flex flex-col">
+            <header class="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+                <h2 class="text-xl font-black text-slate-800">Control de Ingresos</h2>
+                <button onclick="abrirModalPago()" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-lg hover:bg-emerald-700 flex items-center gap-2 tracking-widest uppercase transition-transform active:scale-95">
+                    <i class="ph-bold ph-currency-dollar"></i> Registrar Pago
+                </button>
+            </header>
+            
+            <div class="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+                <!-- KPI Financiero -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-200 flex items-center justify-between bg-gradient-to-r from-indigo-900 to-indigo-700 text-white md:col-span-1">
+                        <div>
+                            <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">MRR</p>
+                            <h3 class="text-3xl font-black" id="kpi-mrr-fin">$0</h3>
+                            <p class="text-[10px] text-indigo-300 font-bold mt-1" id="kpi-mrr-talleres">0 talleres pagando</p>
+                        </div>
+                        <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center"><i class="ph-fill ph-chart-line-up text-2xl text-emerald-400"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-hourglass-medium text-2xl"></i></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">En Prueba Gratis</p><h3 class="text-2xl font-black text-slate-800" id="kpi-en-prueba">0</h3></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center"><i class="ph-bold ph-warning text-2xl"></i></div>
+                        <div><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pago Vencido</p><h3 class="text-2xl font-black text-slate-800" id="kpi-pago-vencido">0</h3></div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Pagos -->
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50">
+                        <h3 class="font-black text-slate-800 text-sm uppercase tracking-wider">Historial de Pagos Recientes</h3>
+                    </div>
+                    <div class="overflow-x-auto max-h-[60vh] custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                    <th class="p-4 font-black">Fecha</th>
+                                    <th class="p-4 font-black">Taller</th>
+                                    <th class="p-4 font-black">Método / Ref</th>
+                                    <th class="p-4 font-black text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-finanzas" class="text-sm font-medium divide-y divide-slate-100">
+                                <tr><td colspan="4" class="p-8 text-center text-slate-400 font-bold">Cargando finanzas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- VISTA 3: USUARIOS GLOBALES (TODOS LOS TALLERES) -->
+        <!-- ========================================================= -->
+        <main id="vista-usuarios" class="seccion-app hidden flex-1 overflow-y-auto custom-scrollbar flex flex-col">
+            <header class="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0">
+                <h2 class="text-xl font-black text-slate-800">Usuarios de Toda la Plataforma</h2>
+                <div class="flex items-center gap-3">
+                    <input type="text" id="buscador-usuarios" onkeyup="filtrarUsuariosGlobales()" placeholder="Buscar por nombre, correo o empresa..." class="w-72 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-indigo-500">
+                    <button onclick="cargarUsuariosGlobales()" class="text-slate-400 hover:text-indigo-600"><i class="ph-bold ph-arrows-clockwise text-xl"></i></button>
+                </div>
+            </header>
+
+            <div class="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+                <div class="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                        <h3 class="font-black text-slate-800 text-sm uppercase tracking-wider">Todos los usuarios (todos los roles, todos los talleres)</h3>
+                        <span class="text-[10px] font-black text-slate-400 uppercase" id="contador-usuarios"></span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[65vh] custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-white z-10 shadow-sm">
+                                <tr class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-500 border-b border-slate-200">
+                                    <th class="p-4 font-black">Nombre</th>
+                                    <th class="p-4 font-black">Correo</th>
+                                    <th class="p-4 font-black text-center">Rol</th>
+                                    <th class="p-4 font-black">Empresa (si aplica)</th>
+                                    <th class="p-4 font-black text-center">Estatus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-usuarios-globales" class="text-sm font-medium divide-y divide-slate-100">
+                                <tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Conekta.js: tokeniza la tarjeta en el navegador, nunca la manda a tu servidor -->
+    <script src="https://cdn.conekta.io/js/latest/conekta.js"></script>
+    <script>
+        // Reemplaza esto con tu LLAVE PÚBLICA de Conekta (la misma que
+        // pusiste en api/conekta_config.php como CONEKTA_PUBLIC_KEY).
+        Conekta.setPublicKey('key_test_TU_LLAVE_PUBLICA_AQUI');
+        Conekta.setLanguage('es');
+    </script>
+    <!-- (Se mantiene exactamente igual) -->
+    <div id="modal-taller" class="fixed inset-0 bg-indigo-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl p-8 border-4 border-white">
+            <div class="flex justify-between items-center mb-6">
+                <div><h3 class="text-xl font-black text-slate-900">Dar de alta Taller</h3></div>
+                <button onclick="cerrarModalTaller()" class="text-slate-400 hover:text-red-500"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <form id="formTaller" onsubmit="event.preventDefault(); guardarTaller();" class="space-y-4">
+                <input type="text" id="reg-nombre-taller" placeholder="Nombre Comercial del Taller" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                <div class="border-t border-slate-100 pt-4"><label class="text-[10px] font-black text-slate-400 uppercase block mb-3 text-center">Datos del Dueño (Login)</label></div>
+                <input type="text" id="reg-admin-nombre" placeholder="Nombre completo" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                <input type="email" id="reg-admin-email" placeholder="Correo electrónico" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                <input type="password" id="reg-admin-pass" placeholder="Contraseña de acceso" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+
+                <div class="border-t border-slate-100 pt-4"><label class="text-[10px] font-black text-slate-400 uppercase block mb-3 text-center">Plan y método de pago (14 días de prueba gratis)</label></div>
+                <select id="reg-plan-id" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                    <option value="">Cargando planes...</option>
+                </select>
+                <input type="text" id="reg-card-number" placeholder="Número de tarjeta" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" id="reg-card-name" placeholder="Nombre en la tarjeta" class="col-span-3 sm:col-span-1 p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                    <input type="text" id="reg-card-exp" placeholder="MM/AA" class="p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                    <input type="text" id="reg-card-cvc" placeholder="CVC" class="p-3 bg-slate-50 border rounded-xl text-xs font-bold" required>
+                </div>
+                <p class="text-[10px] text-slate-400 text-center">No se hará ningún cargo durante los 14 días de prueba.</p>
+
+                <p id="mensaje-modal" class="text-xs font-bold text-center mt-2"></p>
+                <button type="submit" id="btnGuardarTaller" class="w-full bg-[#1e1b4b] text-white font-black py-4 rounded-xl mt-4">DESPLEGAR NUEVO SISTEMA</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL GESTIÓN DE SUSCRIPCIÓN -->
+    <div id="modal-gestion" class="fixed inset-0 bg-indigo-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl p-8 border-4 border-white max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                <div>
+                    <h3 class="text-2xl font-black text-slate-900 tracking-tight" id="gest-nombre-taller">Nombre Taller</h3>
+                    <p class="text-[10px] text-indigo-600 font-bold uppercase tracking-widest mt-1">Expediente de Inquilino</p>
+                </div>
+                <button onclick="document.getElementById('modal-gestion').classList.add('hidden')" class="text-slate-400 hover:text-red-500 bg-slate-100 p-2 rounded-full"><i class="ph-bold ph-x"></i></button>
+            </div>
+            
+            <form id="formSuscripcion" onsubmit="event.preventDefault(); guardarSuscripcion();" class="space-y-4">
+                <input type="hidden" id="gest-taller-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Plan de Suscripción</label>
+                        <select id="gest-plan" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:border-indigo-500">
+                            <option value="">Cargando planes...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Día de Próximo Pago</label>
+                        <input type="date" id="gest-fecha-pago" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">WhatsApp de contacto (bienvenida y seguimiento de prueba)</label>
+                    <input type="tel" id="gest-telefono" placeholder="Ej: 5218112345678" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:border-indigo-500">
+                </div>
+
+                <div class="flex gap-2 mt-4 pt-4 border-t border-slate-100">
+                    <button type="button" id="btnSuspender" class="w-1/3 bg-red-50 text-red-600 border border-red-200 font-black py-3 rounded-xl hover:bg-red-100 transition text-xs">SUSPENDER</button>
+                    <button type="submit" id="btnGuardarSub" class="w-2/3 bg-indigo-600 text-white font-black py-3 rounded-xl hover:bg-indigo-700 transition text-xs">GUARDAR CAMBIOS</button>
+                </div>
+                <p id="msj-gestion" class="text-[10px] font-bold text-center mt-2"></p>
+            </form>
+
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <h4 class="text-[10px] font-black text-slate-500 uppercase mb-2 flex items-center gap-2"><i class="ph-bold ph-whatsapp-logo text-emerald-600"></i> WhatsApp de este taller</h4>
+                <p class="text-[10px] text-slate-400 mb-3" id="gest-wa-estado">—</p>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <input type="text" id="gest-wa-instance" placeholder="Instance ID (opcional)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                    <input type="text" id="gest-wa-token" placeholder="Token (opcional, si no usa el general)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold">
+                </div>
+                <p class="text-[10px] text-slate-400 mb-2">Déjalos vacíos si quieres que el taller cree su propia instancia solo con dar clic en "Conectar" desde su panel.</p>
+                <button type="button" onclick="guardarWhatsappTaller()" id="btnGuardarWaTaller" class="w-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-black py-2.5 rounded-xl text-xs uppercase hover:bg-emerald-100">Guardar Instancia / Token</button>
+                <p id="msj-wa-gestion" class="text-[10px] font-bold text-center mt-2"></p>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <h4 class="text-[10px] font-black text-slate-500 uppercase mb-2 flex items-center gap-2"><i class="ph-bold ph-wrench text-amber-600"></i> Módulos de inspección de este taller</h4>
+                <p class="text-[10px] text-slate-400 mb-3">Los que ya trae su plan se marcan solos. Puedes prender/apagar cualquiera manualmente aquí.</p>
+                <div id="gest-modulos-lista" class="space-y-2 max-h-48 overflow-y-auto">
+                    <p class="text-xs text-slate-400 font-bold">Cargando módulos...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR PLAN -->
+    <div id="modal-editar-plan" class="fixed inset-0 bg-indigo-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl p-8 border-4 border-white max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-black text-slate-900">Editar Plan</h3>
+                <button onclick="cerrarModalEditarPlan()" class="text-slate-400 hover:text-red-500"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); guardarEdicionPlan();" class="space-y-4">
+                <input type="hidden" id="plan-id">
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Nombre del Plan</label>
+                    <input type="text" id="plan-nombre" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Características (una por línea)</label>
+                    <textarea id="plan-descripcion" rows="5" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Precio Mensual (MXN)</label>
+                        <input type="number" id="plan-precio-mensual" min="0" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Precio Anual (MXN, opcional)</label>
+                        <input type="number" id="plan-precio-anual" min="0" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Límite Extintores</label>
+                        <input type="number" id="plan-limite-extintores" min="0" placeholder="Vacío = ilimitado" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Límite Técnicos</label>
+                        <input type="number" id="plan-limite-tecnicos" min="0" placeholder="Vacío = ilimitado" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Límite Empresas</label>
+                        <input type="number" id="plan-limite-empresas" min="0" placeholder="Vacío = ilimitado" class="w-full p-3 bg-slate-50 border rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="plan-destacado" class="w-5 h-5 text-indigo-600 rounded">
+                        <span class="text-xs font-black text-slate-700 uppercase">Marcar como "Más Popular"</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <label class="text-[10px] font-black text-slate-500 uppercase">Días de prueba</label>
+                        <input type="number" id="plan-dias-prueba" min="0" class="w-20 p-2 bg-slate-50 border rounded-xl text-xs font-bold text-center">
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-2 flex items-center gap-2"><i class="ph-bold ph-whatsapp-logo text-emerald-600"></i> Avisos de WhatsApp incluidos</label>
+                    <div class="space-y-2 mb-3">
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-wa-vencimiento" class="w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Alertas de Vencimiento (recarga / PH)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-wa-cotizaciones" class="w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Aviso de Respuesta de Cotizaciones</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-wa-polizas" class="w-4 h-4 text-emerald-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Cobros de Póliza Mensual</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Límite de mensajes al mes (vacío = ilimitado)</label>
+                        <input type="number" id="plan-wa-limite" min="0" placeholder="Ilimitado" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-2 flex items-center gap-2"><i class="ph-bold ph-squares-four text-indigo-600"></i> Módulos incluidos</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-cotizaciones" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Pipeline de Cotizaciones (CRM)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-polizas" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Pólizas de Mantenimiento Mensual</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-carga-masiva" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Carga Masiva de Extintores</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-excel" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Exportar a Excel</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-indicadores" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Indicadores y Analíticas</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="plan-acc-marca-blanca" class="w-4 h-4 text-indigo-600 rounded">
+                            <span class="text-xs font-bold text-slate-700">Marca Blanca (logo del cliente)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-2 flex items-center gap-2"><i class="ph-bold ph-wrench text-amber-600"></i> Módulos de inspección incluidos</label>
+                    <div id="plan-modulos-lista" class="space-y-2 max-h-48 overflow-y-auto">
+                        <p class="text-xs text-slate-400 font-bold">Cargando módulos...</p>
+                    </div>
+                </div>
+
+                <p id="msj-plan" class="text-xs font-bold text-center"></p>
+                <button type="submit" id="btnGuardarPlan" class="w-full bg-indigo-600 text-white font-black py-4 rounded-xl mt-2 hover:bg-indigo-700 transition">GUARDAR CAMBIOS</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NUEVO MODAL: REGISTRAR PAGO -->
+    <div id="modal-pago" class="fixed inset-0 bg-indigo-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl p-8 border-4 border-white">
+            <div class="flex justify-between items-center mb-6">
+                <div><h3 class="text-xl font-black text-slate-900">Registrar Pago</h3></div>
+                <button onclick="cerrarModalPago()" class="text-slate-400 hover:text-red-500"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <form id="formPago" onsubmit="event.preventDefault(); registrarPagoFinal();" class="space-y-4">
+                
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Selecciona el Taller</label>
+                    <select id="pago-taller-id" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required></select>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Monto (MXN)</label>
+                        <input type="number" id="pago-monto" placeholder="Ej. 1500" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Método</label>
+                        <select id="pago-metodo" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Nueva Fecha de Corte</label>
+                    <input type="date" id="pago-nueva-fecha" class="w-full p-3 bg-slate-50 border rounded-xl text-sm font-bold" required>
+                    <p class="text-[9px] text-slate-400 mt-1">El sistema actualizará el corte de este cliente automáticamente.</p>
+                </div>
+
+                <p id="msj-pago" class="text-xs font-bold text-center mt-2"></p>
+                <button type="submit" id="btnGuardarPago" class="w-full bg-emerald-600 text-white font-black py-4 rounded-xl mt-4 hover:bg-emerald-700 transition shadow-lg">GUARDAR PAGO</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MI WHATSAPP (instancia maestra del superadmin) -->
+    <div id="modal-wa-maestro" class="fixed inset-0 bg-indigo-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl p-8 border-4 border-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-black text-slate-900">Mi WhatsApp (Plataforma)</h3>
+                <button onclick="document.getElementById('modal-wa-maestro').classList.add('hidden')" class="text-slate-400 hover:text-red-500"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Este es TU número, separado del de cada taller — se usa para avisarles a ellos (ej. cuando se suspende su servicio por falta de pago), nunca para hablar con sus clientes.</p>
+
+            <div id="wa-maestro-desconectado">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                    <span class="text-xs font-black text-red-600 uppercase">Desconectado</span>
+                </div>
+                <button onclick="iniciarConexionWhatsappMaestro()" id="btnConectarWaMaestro" class="w-full bg-emerald-600 text-white font-black py-3 rounded-xl hover:bg-emerald-700 transition shadow-sm flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-qr-code"></i> Conectar WhatsApp
+                </button>
+            </div>
+
+            <div id="wa-maestro-conectado" class="hidden">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-xs font-black text-emerald-600 uppercase">Conectado</span>
+                </div>
+                <button onclick="desconectarWhatsappMaestro()" class="w-full bg-red-50 text-red-600 border border-red-200 font-black py-2.5 rounded-xl hover:bg-red-100 transition text-xs uppercase">Desconectar</button>
+            </div>
+
+            <div id="wa-maestro-qr-cont" class="hidden mt-4 text-center bg-slate-50 rounded-xl p-4">
+                <img id="wa-maestro-qr-img" class="mx-auto rounded-lg" style="max-width:220px">
+                <p class="text-[10px] text-slate-500 font-bold mt-2">Escanea con WhatsApp → Ajustes → Dispositivos vinculados</p>
+                <button onclick="verificarConexionWhatsappMaestro()" id="btnVerificarWaMaestro" class="w-full bg-slate-800 text-white font-black py-2.5 rounded-xl mt-3 text-xs uppercase hover:bg-slate-900">Ya escaneé, verificar</button>
+            </div>
+            <p id="msj-wa-maestro" class="text-xs font-bold text-center mt-3"></p>
+
+            <div class="border-t border-slate-100 mt-4 pt-4">
+                <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Acciones avanzadas</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="reconectarWhatsappMaestro()" id="btnReconectarWaMaestro" class="bg-blue-50 text-blue-700 border border-blue-200 font-black py-2.5 rounded-xl hover:bg-blue-100 transition text-[10px] uppercase flex items-center justify-center gap-1">
+                        <i class="ph-bold ph-arrows-clockwise"></i> Reconectar
+                    </button>
+                    <button onclick="reiniciarWhatsappMaestro()" id="btnReiniciarWaMaestro" class="bg-amber-50 text-amber-700 border border-amber-200 font-black py-2.5 rounded-xl hover:bg-amber-100 transition text-[10px] uppercase flex items-center justify-center gap-1">
+                        <i class="ph-bold ph-arrow-counter-clockwise"></i> Reescanear
+                    </button>
+                </div>
+                <button onclick="cambiarNumeroWhatsappMaestro()" id="btnCambiarNumeroWaMaestro" class="w-full mt-2 bg-white text-slate-500 border border-slate-200 font-black py-2.5 rounded-xl hover:bg-slate-50 transition text-[10px] uppercase flex items-center justify-center gap-1">
+                    <i class="ph-bold ph-phone-x"></i> Cambiar de Número (borra la conexión actual)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem('usuario_rol') !== 'super_admin' && localStorage.getItem('usuario_rol') !== 'superadmin') {
+                const enIframeG = (window.top !== window);
+                const winG = enIframeG ? window.top : window;
+                let carpetaG = winG.location.pathname.substring(0, winG.location.pathname.lastIndexOf('/') + 1);
+                if (!enIframeG) carpetaG = carpetaG.replace(/[^\/]+\/$/, '');
+                winG.location.replace(winG.location.origin + carpetaG + 'index.html'); return;
+            }
+            cargarTalleres();
+        });
+
+        function cerrarSesion() {
+            localStorage.clear();
+            const enIframe = (window.top !== window);
+            const win = enIframe ? window.top : window;
+            let carpeta = win.location.pathname.substring(0, win.location.pathname.lastIndexOf('/') + 1);
+            if (!enIframe) carpeta = carpeta.replace(/[^\/]+\/$/, '');
+            win.location.href = win.location.origin + carpeta + 'index.html';
+        }
+        
+        // NAVEGACIÓN ENTRE VISTAS
+        function cambiarVista(idVista, btnActivo) {
+            document.querySelectorAll('.seccion-app').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(idVista).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center gap-3 text-indigo-200 hover:text-white hover:bg-indigo-900/50 px-4 py-3 rounded-xl font-bold text-sm transition";
+            });
+            btnActivo.className = "nav-btn w-full flex items-center gap-3 bg-indigo-600 text-white px-4 py-3 rounded-xl font-bold text-sm shadow-sm transition";
+        }
+
+        let memoriaTalleres = []; 
+        let memoriaPlanes = [];
+
+        function formatoMXN(centavos) {
+            return '$' + (Number(centavos || 0) / 100).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        async function cargarTalleres() {
+            const tbody = document.getElementById('tabla-talleres');
+            try {
+                const res = await fetch(`../api/obtener_talleres.php`);
+                const data = await res.json();
+                
+                if (data.error || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">No hay talleres registrados.</td></tr>'; return;
+                }
+
+                memoriaTalleres = data.datos;
+                pintarTablaTalleres(memoriaTalleres);
+
+                let tActivos = 0, tSuspendidos = 0, mrrCentavos = 0;
+                let selectTalleres = '<option value="">-- Selecciona --</option>';
+                data.datos.forEach(taller => {
+                    if (taller.estatus === 'Activo') tActivos++; else tSuspendidos++;
+                    if (taller.estatus === 'Activo' && taller.estatus_pago === 'activo') mrrCentavos += Number(taller.plan_precio_centavos || 0);
+                    if (taller.id != 0) selectTalleres += `<option value="${taller.id}">${taller.nombre}</option>`;
+                });
+
+                document.getElementById('kpi-total').innerText = data.datos.length;
+                document.getElementById('kpi-activos').innerText = tActivos;
+                document.getElementById('kpi-suspendidos').innerText = tSuspendidos;
+                document.getElementById('kpi-mrr').innerText = formatoMXN(mrrCentavos);
+
+                const selectElem = document.getElementById('pago-taller-id');
+                if (selectElem) selectElem.innerHTML = selectTalleres;
+
+            } catch (error) {}
+        }
+
+        function pintarTablaTalleres(lista) {
+            const tbody = document.getElementById('tabla-talleres');
+            tbody.innerHTML = lista.map(taller => {
+                let esActivo = taller.estatus === 'Activo';
+                let badgeEstatus = esActivo ? '<span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Activo</span>' : '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Suspendido</span>';
+                let btnGestion = taller.id == 0 ? '<span class="text-[10px] text-slate-300 font-bold">SISTEMA MAESTRO</span>' : `<button onclick="abrirGestion(${taller.id})" class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg text-xs font-black hover:bg-indigo-100 shadow-sm border border-indigo-200 transition">ADMINISTRAR</button>`;
+
+                const badgePago = { 'en_prueba': `<span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[9px] font-black uppercase">Prueba${taller.dias_restantes_prueba !== null ? (taller.dias_restantes_prueba >= 0 ? ' · ' + taller.dias_restantes_prueba + 'd' : ' · Vencida') : ''}</span>`,
+                    'activo': '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[9px] font-black uppercase">Al corriente</span>',
+                    'pago_fallido': '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-[9px] font-black uppercase">Pago fallido</span>',
+                    'cancelado': '<span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-[9px] font-black uppercase">Cancelado</span>'
+                }[taller.estatus_pago] || '';
+
+                const barraUso = (usado, limite) => {
+                    if (limite === null || limite === undefined) return `<span class="text-[10px] text-slate-400 font-bold">${usado} (ilimitado)</span>`;
+                    const pct = Math.min(100, Math.round((usado / Math.max(limite, 1)) * 100));
+                    const color = pct >= 100 ? 'bg-red-500' : (pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500');
+                    return `<div class="flex items-center gap-2"><div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${color}" style="width:${pct}%"></div></div><span class="text-[10px] font-bold text-slate-500">${usado}/${limite}</span></div>`;
+                };
+
+                return `
+                <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+                    <td class="p-4"><span class="font-black text-indigo-900 block">${taller.nombre}</span><span class="text-[9px] text-slate-400 font-bold tracking-widest uppercase">ID: ${taller.id} · ${taller.admin_email || 'sin admin'}</span></td>
+                    <td class="p-4 text-center"><span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-[10px] font-black uppercase block mb-1">${taller.plan_nombre || 'Sin plan'}</span>${badgePago}</td>
+                    <td class="p-4 space-y-1">
+                        <div class="flex items-center gap-1"><i class="ph-bold ph-fire-extinguisher text-[10px] text-slate-400"></i>${barraUso(taller.total_extintores, taller.plan_limite_extintores)}</div>
+                        <div class="flex items-center gap-1"><i class="ph-bold ph-users text-[10px] text-slate-400"></i>${barraUso(taller.total_tecnicos, taller.plan_limite_tecnicos)}</div>
+                        <div class="flex items-center gap-1"><i class="ph-bold ph-buildings text-[10px] text-slate-400"></i>${barraUso(taller.total_clientes, taller.plan_limite_empresas)}</div>
+                    </td>
+                    <td class="p-4 text-center">${badgeEstatus}</td>
+                    <td class="p-4 text-center">${btnGestion}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filtrarTalleres() {
+            const q = document.getElementById('buscador-talleres').value.toLowerCase().trim();
+            if (!q) { pintarTablaTalleres(memoriaTalleres); return; }
+            pintarTablaTalleres(memoriaTalleres.filter(t =>
+                (t.nombre || '').toLowerCase().includes(q) || (t.admin_email || '').toLowerCase().includes(q) || (t.admin_nombre || '').toLowerCase().includes(q)
+            ));
+        }
+
+        // ==========================================
+        // PLANES Y PRECIOS
+        // ==========================================
+        async function cargarPlanes() {
+            const cont = document.getElementById('grid-planes');
+            cont.innerHTML = '<p class="text-slate-400 font-bold col-span-full text-center py-8">Cargando...</p>';
+            try {
+                const res = await fetch('../api/obtener_planes.php');
+                const data = await res.json();
+                if (data.error || !data.planes || data.planes.length === 0) {
+                    cont.innerHTML = '<p class="text-slate-400 font-bold col-span-full text-center py-8">No hay planes configurados.</p>'; return;
+                }
+                memoriaPlanes = data.planes;
+                cont.innerHTML = data.planes.map(p => {
+                    const features = (p.descripcion || '').split('\n').filter(f => f.trim());
+                    return `
+                    <div class="bg-white rounded-[2rem] shadow-sm border-2 ${p.destacado == 1 ? 'border-indigo-500' : 'border-slate-200'} p-6 relative flex flex-col">
+                        ${p.destacado == 1 ? '<span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[9px] font-black uppercase px-3 py-1 rounded-full">Más Popular</span>' : ''}
+                        <h3 class="font-black text-slate-800 text-lg">${p.nombre}</h3>
+                        <p class="text-2xl font-black text-slate-900 mt-2">${p.precio_centavos > 0 ? formatoMXN(p.precio_centavos) + '<span class="text-xs text-slate-400 font-bold">/mes</span>' : 'Personalizado'}</p>
+                        ${p.precio_anual_centavos > 0 ? `<p class="text-[10px] text-emerald-600 font-bold">${formatoMXN(p.precio_anual_centavos)}/año</p>` : ''}
+                        <div class="mt-3 pt-3 border-t border-slate-100 text-[10px] text-slate-500 font-bold space-y-0.5">
+                            <p>${p.limite_extintores || 'Ilimitados'} extintores</p>
+                            <p>${p.limite_tecnicos || 'Ilimitados'} técnicos</p>
+                            <p>${p.limite_empresas || 'Ilimitadas'} empresas</p>
+                        </div>
+                        <ul class="mt-3 space-y-1.5 flex-1">
+                            ${features.map(f => `<li class="text-[11px] text-slate-600 font-medium flex items-start gap-1.5"><i class="ph-bold ph-check text-emerald-500 mt-0.5 flex-shrink-0"></i>${f}</li>`).join('')}
+                        </ul>
+                        <div class="mt-3 pt-3 border-t border-slate-100 text-[10px] font-bold space-y-1">
+                            <p class="text-slate-400 uppercase tracking-wide flex items-center gap-1"><i class="ph-bold ph-squares-four text-indigo-600"></i> Módulos</p>
+                            <p class="${p.acceso_cotizaciones_pipeline == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Pipeline de Cotizaciones</p>
+                            <p class="${p.acceso_polizas == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Pólizas Mensuales</p>
+                            <p class="${p.acceso_carga_masiva == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Carga Masiva</p>
+                            <p class="${p.acceso_exportar_excel == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Exportar a Excel</p>
+                            <p class="${p.acceso_indicadores == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Indicadores y Analíticas</p>
+                            <p class="${p.acceso_marca_blanca == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Marca Blanca</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 text-[10px] font-bold space-y-1">
+                            <p class="text-slate-400 uppercase tracking-wide flex items-center gap-1"><i class="ph-bold ph-whatsapp-logo text-emerald-600"></i> WhatsApp</p>
+                            <p class="${p.wa_alertas_vencimiento == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Alertas de vencimiento</p>
+                            <p class="${p.wa_cotizaciones == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Respuesta de cotizaciones</p>
+                            <p class="${p.wa_polizas == 1 ? 'text-slate-600' : 'text-slate-300 line-through'}">Cobros de póliza</p>
+                            <p class="text-slate-400">${p.wa_limite_mensajes_mes ? p.wa_limite_mensajes_mes + ' mensajes/mes' : 'Mensajes ilimitados'}</p>
+                        </div>
+                        <button onclick="abrirEdicionPlan(${p.id})" class="mt-4 w-full bg-slate-800 text-white font-black py-2.5 rounded-xl text-xs uppercase hover:bg-slate-900">Editar Plan</button>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                cont.innerHTML = '<p class="text-red-400 font-bold col-span-full text-center py-8">Error al cargar planes.</p>';
+            }
+        }
+
+        function abrirEdicionPlan(id) {
+            const p = memoriaPlanes.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('plan-id').value = p.id;
+            document.getElementById('plan-nombre').value = p.nombre;
+            document.getElementById('plan-descripcion').value = p.descripcion || '';
+            document.getElementById('plan-precio-mensual').value = (p.precio_centavos / 100).toFixed(0);
+            document.getElementById('plan-precio-anual').value = p.precio_anual_centavos ? (p.precio_anual_centavos / 100).toFixed(0) : '';
+            document.getElementById('plan-limite-extintores').value = p.limite_extintores ?? '';
+            document.getElementById('plan-limite-tecnicos').value = p.limite_tecnicos ?? '';
+            document.getElementById('plan-limite-empresas').value = p.limite_empresas ?? '';
+            document.getElementById('plan-destacado').checked = p.destacado == 1;
+            document.getElementById('plan-dias-prueba').value = p.dias_prueba || 14;
+            document.getElementById('plan-wa-vencimiento').checked = p.wa_alertas_vencimiento == 1;
+            document.getElementById('plan-wa-cotizaciones').checked = p.wa_cotizaciones == 1;
+            document.getElementById('plan-wa-polizas').checked = p.wa_polizas == 1;
+            document.getElementById('plan-acc-cotizaciones').checked = p.acceso_cotizaciones_pipeline == 1;
+            document.getElementById('plan-acc-polizas').checked = p.acceso_polizas == 1;
+            document.getElementById('plan-acc-carga-masiva').checked = p.acceso_carga_masiva == 1;
+            document.getElementById('plan-acc-excel').checked = p.acceso_exportar_excel == 1;
+            document.getElementById('plan-acc-indicadores').checked = p.acceso_indicadores == 1;
+            document.getElementById('plan-acc-marca-blanca').checked = p.acceso_marca_blanca == 1;
+            document.getElementById('plan-wa-limite').value = p.wa_limite_mensajes_mes ?? '';
+            document.getElementById('msj-plan').innerText = '';
+            cargarModulosParaPlan(p.id);
+            document.getElementById('modal-editar-plan').classList.remove('hidden');
+        }
+        function cerrarModalEditarPlan() { document.getElementById('modal-editar-plan').classList.add('hidden'); }
+
+        let memoriaModulosSistema = [];
+
+        async function cargarModulosParaPlan(planId) {
+            const cont = document.getElementById('plan-modulos-lista');
+            cont.innerHTML = '<p class="text-xs text-slate-400 font-bold">Cargando módulos...</p>';
+            try {
+                const res = await fetch('../api/superadmin_obtener_modulos.php');
+                const data = await res.json();
+                if (data.error) { cont.innerHTML = '<p class="text-xs text-red-400 font-bold">Error al cargar módulos.</p>'; return; }
+
+                memoriaModulosSistema = data.modulos;
+                const incluidos = new Set(data.planes_modulos.filter(pm => pm.plan_id == planId).map(pm => pm.modulo_id));
+
+                cont.innerHTML = data.modulos.map(m => `
+                    <label class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                        <input type="checkbox" ${incluidos.has(m.id) ? 'checked' : ''} onchange="toggleModuloPlan(${planId}, ${m.id}, this.checked)" class="w-4 h-4 text-amber-600 rounded">
+                        <i class="ph-bold ${m.icono} text-slate-400"></i>
+                        <span class="text-xs font-bold text-slate-700">${m.nombre}</span>
+                    </label>`).join('');
+            } catch (e) {
+                cont.innerHTML = '<p class="text-xs text-red-400 font-bold">Error de conexión.</p>';
+            }
+        }
+
+        async function toggleModuloPlan(planId, moduloId, activo) {
+            try {
+                await fetch('../api/superadmin_toggle_modulo_plan.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ plan_id: planId, modulo_id: moduloId, activo })
+                });
+            } catch (e) {}
+        }
+
+        async function guardarEdicionPlan() {
+            const btn = document.getElementById('btnGuardarPlan');
+            const msj = document.getElementById('msj-plan');
+            btn.disabled = true; btn.innerText = 'GUARDANDO...';
+
+            const payload = {
+                id: document.getElementById('plan-id').value,
+                nombre: document.getElementById('plan-nombre').value,
+                descripcion: document.getElementById('plan-descripcion').value,
+                precio_centavos: Math.round(parseFloat(document.getElementById('plan-precio-mensual').value || 0) * 100),
+                precio_anual_centavos: document.getElementById('plan-precio-anual').value ? Math.round(parseFloat(document.getElementById('plan-precio-anual').value) * 100) : null,
+                limite_extintores: document.getElementById('plan-limite-extintores').value,
+                limite_tecnicos: document.getElementById('plan-limite-tecnicos').value,
+                limite_empresas: document.getElementById('plan-limite-empresas').value,
+                destacado: document.getElementById('plan-destacado').checked,
+                dias_prueba: document.getElementById('plan-dias-prueba').value,
+                wa_alertas_vencimiento: document.getElementById('plan-wa-vencimiento').checked,
+                wa_cotizaciones: document.getElementById('plan-wa-cotizaciones').checked,
+                wa_polizas: document.getElementById('plan-wa-polizas').checked,
+                wa_limite_mensajes_mes: document.getElementById('plan-wa-limite').value,
+                acceso_cotizaciones_pipeline: document.getElementById('plan-acc-cotizaciones').checked,
+                acceso_polizas: document.getElementById('plan-acc-polizas').checked,
+                acceso_carga_masiva: document.getElementById('plan-acc-carga-masiva').checked,
+                acceso_exportar_excel: document.getElementById('plan-acc-excel').checked,
+                acceso_indicadores: document.getElementById('plan-acc-indicadores').checked,
+                acceso_marca_blanca: document.getElementById('plan-acc-marca-blanca').checked
+            };
+
+            try {
+                const res = await fetch('../api/guardar_plan.php', { method: 'POST', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+                cerrarModalEditarPlan();
+                cargarPlanes();
+            } catch (error) {
+                msj.innerText = error.message; msj.style.color = 'red';
+            } finally {
+                btn.disabled = false; btn.innerText = 'GUARDAR CAMBIOS';
+            }
+        }
+
+        // ==========================================
+        // FINANZAS Y COBRANZA
+        // ==========================================
+        async function cargarFinanzas() {
+            const tbody = document.getElementById('tabla-finanzas');
+            try {
+                const res = await fetch(`../api/master_obtener_finanzas.php`);
+                const data = await res.json();
+
+                if (data.error) return;
+
+                document.getElementById('kpi-mrr-fin').innerText = formatoMXN(data.mrr_centavos);
+                document.getElementById('kpi-mrr-talleres').innerText = data.talleres_pagando + ' taller(es) pagando';
+                document.getElementById('kpi-en-prueba').innerText = data.en_prueba;
+                document.getElementById('kpi-pago-vencido').innerText = data.pago_vencido;
+
+                if (data.pagos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400 font-bold">Aún no hay ingresos registrados.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.pagos.map(p => `
+                    <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+                        <td class="p-4 text-xs font-bold text-slate-500">${p.fecha_pago}</td>
+                        <td class="p-4 font-black text-indigo-900">${p.nombre_taller}</td>
+                        <td class="p-4 text-xs font-bold text-slate-500">${p.metodo_pago}</td>
+                        <td class="p-4 text-right font-black text-emerald-600">$${parseFloat(p.monto).toFixed(2)}</td>
+                    </tr>`).join('');
+            } catch (error) {}
+        }
+
+        function abrirModalPago() { document.getElementById('formPago').reset(); document.getElementById('modal-pago').classList.remove('hidden'); }
+        function cerrarModalPago() { document.getElementById('modal-pago').classList.add('hidden'); }
+
+        async function registrarPagoFinal() {
+            const btn = document.getElementById('btnGuardarPago');
+            const msj = document.getElementById('msj-pago');
+            btn.disabled = true; btn.innerText = "GUARDANDO...";
+            
+            const payload = {
+                taller_id: document.getElementById('pago-taller-id').value,
+                monto: document.getElementById('pago-monto').value,
+                metodo: document.getElementById('pago-metodo').value,
+                nueva_fecha: document.getElementById('pago-nueva-fecha').value
+            };
+
+            try {
+                const res = await fetch('../api/master_registrar_pago.php', { method: 'POST', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if(!data.error) {
+                    cerrarModalPago();
+                    cargarFinanzas(); // Recarga la tabla de pagos
+                    cargarTalleres(); // Recarga la tabla principal por si cambió la fecha de corte
+                } else { msj.innerText = data.mensaje; msj.style.color = "red"; }
+            } catch(e) { msj.innerText = "Error de conexión."; msj.style.color = "red"; }
+            finally { btn.disabled = false; btn.innerText = "GUARDAR PAGO"; }
+        }
+
+        // ==========================================
+        // RESTO DE FUNCIONES (MODALES DE TALLER)
+        // ==========================================
+        async function abrirModalTaller() {
+            document.getElementById('modal-taller').classList.remove('hidden');
+            try {
+                const res = await fetch('../api/obtener_planes.php');
+                const data = await res.json();
+                const select = document.getElementById('reg-plan-id');
+                if (!data.error && data.planes.length) {
+                    memoriaPlanes = data.planes;
+                    select.innerHTML = data.planes.map(p =>
+                        `<option value="${p.id}">${p.nombre} — ${p.precio_centavos > 0 ? formatoMXN(p.precio_centavos) + '/mes' : 'Personalizado'}</option>`
+                    ).join('');
+                } else {
+                    select.innerHTML = '<option value="">No hay planes configurados</option>';
+                }
+            } catch (e) {
+                document.getElementById('reg-plan-id').innerHTML = '<option value="">Error al cargar planes</option>';
+            }
+        }
+        function cerrarModalTaller() { document.getElementById('modal-taller').classList.add('hidden'); document.getElementById('formTaller').reset(); }
+        
+        async function abrirGestion(idTaller) {
+            const taller = memoriaTalleres.find(t => t.id === idTaller);
+            if(!taller) return;
+            document.getElementById('gest-taller-id').value = taller.id;
+            document.getElementById('gest-nombre-taller').innerText = taller.nombre;
+            document.getElementById('gest-fecha-pago').value = taller.fecha_proximo_pago || '';
+            document.getElementById('gest-telefono').value = taller.telefono_notificaciones || '';
+
+            // Sección de WhatsApp de este taller
+            document.getElementById('gest-wa-instance').value = taller.whatsapp_instance_id || '';
+            document.getElementById('gest-wa-token').value = taller.whatsapp_token || '';
+            document.getElementById('gest-wa-estado').innerHTML = taller.whatsapp_conectado == 1
+                ? `<span class="text-emerald-600 font-black">● Conectado</span>${taller.whatsapp_numero ? ' — ' + taller.whatsapp_numero : ''}`
+                : (taller.whatsapp_instance_id ? '<span class="text-amber-600 font-black">● Instancia asignada, falta escanear QR</span>' : '<span class="text-slate-400 font-black">● Sin instancia asignada todavía</span>');
+            document.getElementById('msj-wa-gestion').innerText = '';
+            cargarModulosParaTaller(taller.id);
+
+            // Cargamos los planes reales (si no los teníamos ya) para el selector
+            const selectPlan = document.getElementById('gest-plan');
+            if (!memoriaPlanes || memoriaPlanes.length === 0) {
+                try {
+                    const res = await fetch('../api/obtener_planes.php');
+                    const data = await res.json();
+                    if (!data.error) memoriaPlanes = data.planes;
+                } catch (e) {}
+            }
+            selectPlan.innerHTML = memoriaPlanes.map(p =>
+                `<option value="${p.id}" ${p.id === taller.plan_id ? 'selected' : ''}>${p.nombre} — ${p.precio_centavos > 0 ? formatoMXN(p.precio_centavos) + '/mes' : 'Personalizado'}</option>`
+            ).join('');
+            
+            const btnSuspender = document.getElementById('btnSuspender');
+            if(taller.estatus === 'Activo') {
+                btnSuspender.innerText = 'SUSPENDER';
+                btnSuspender.className = 'w-1/3 bg-red-50 text-red-600 border border-red-200 font-black py-3 rounded-xl hover:bg-red-100 transition text-xs';
+                btnSuspender.onclick = () => cambiarEstatus(taller.id, 'Suspendido');
+            } else {
+                btnSuspender.innerText = 'REACTIVAR';
+                btnSuspender.className = 'w-1/3 bg-emerald-50 text-emerald-600 border border-emerald-200 font-black py-3 rounded-xl hover:bg-emerald-100 transition text-xs';
+                btnSuspender.onclick = () => cambiarEstatus(taller.id, 'Activo');
+            }
+            document.getElementById('msj-gestion').innerText = '';
+            document.getElementById('modal-gestion').classList.remove('hidden');
+        }
+
+        async function guardarSuscripcion() {
+            const btn = document.getElementById('btnGuardarSub'); const msj = document.getElementById('msj-gestion');
+            btn.disabled = true; btn.innerText = 'GUARDANDO...';
+            try {
+                const res = await fetch('../api/actualizar_suscripcion.php', { method: 'POST', body: JSON.stringify({ taller_id: document.getElementById('gest-taller-id').value, plan_id: document.getElementById('gest-plan').value, fecha_proximo_pago: document.getElementById('gest-fecha-pago').value, telefono_notificaciones: document.getElementById('gest-telefono').value }) });
+                const data = await res.json();
+                if(!data.error) { cargarTalleres(); document.getElementById('modal-gestion').classList.add('hidden'); } else { msj.innerText = data.mensaje; msj.style.color = 'red'; }
+            } catch(e) {} finally { btn.disabled = false; btn.innerText = 'GUARDAR CAMBIOS'; }
+        }
+
+        async function cargarModulosParaTaller(tallerId) {
+            const cont = document.getElementById('gest-modulos-lista');
+            cont.innerHTML = '<p class="text-xs text-slate-400 font-bold">Cargando módulos...</p>';
+            try {
+                const res = await fetch(`../api/superadmin_obtener_modulos_taller.php?taller_id=${tallerId}`);
+                const data = await res.json();
+                if (data.error) { cont.innerHTML = '<p class="text-xs text-red-400 font-bold">Error al cargar módulos.</p>'; return; }
+
+                cont.innerHTML = data.modulos.map(m => `
+                    <label class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg cursor-pointer">
+                        <span class="flex items-center gap-2">
+                            <i class="ph-bold ${m.icono} text-slate-400"></i>
+                            <span class="text-xs font-bold text-slate-700">${m.nombre}</span>
+                            ${m.incluido_en_plan > 0 ? '<span class="text-[9px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-black uppercase">En su plan</span>' : ''}
+                        </span>
+                        <input type="checkbox" ${m.activo_taller == 1 ? 'checked' : ''} onchange="toggleModuloTaller(${tallerId}, ${m.id}, this.checked)" class="w-4 h-4 text-amber-600 rounded">
+                    </label>`).join('');
+            } catch (e) {
+                cont.innerHTML = '<p class="text-xs text-red-400 font-bold">Error de conexión.</p>';
+            }
+        }
+
+        async function toggleModuloTaller(tallerId, moduloId, activo) {
+            try {
+                await fetch('../api/superadmin_toggle_modulo_taller.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ taller_id: tallerId, modulo_id: moduloId, activo })
+                });
+            } catch (e) {}
+        }
+
+        async function guardarWhatsappTaller() {
+            const btn = document.getElementById('btnGuardarWaTaller');
+            const msj = document.getElementById('msj-wa-gestion');
+            btn.disabled = true; btn.innerText = 'Guardando...';
+
+            const payload = {
+                taller_id: document.getElementById('gest-taller-id').value,
+                whatsapp_instance_id: document.getElementById('gest-wa-instance').value,
+                whatsapp_token: document.getElementById('gest-wa-token').value
+            };
+
+            try {
+                const res = await fetch('../api/whatsapp_asignar_taller.php', { method: 'POST', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+                msj.innerText = data.mensaje; msj.className = 'text-[10px] font-bold text-center mt-2 text-emerald-600';
+                cargarTalleres();
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-[10px] font-bold text-center mt-2 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerText = 'Guardar Instancia / Token';
+            }
+        }
+
+        // ================================================================
+        // MI WHATSAPP (instancia maestra del superadmin)
+        // ================================================================
+        async function abrirModalWhatsappMaestro() {
+            document.getElementById('modal-wa-maestro').classList.remove('hidden');
+            document.getElementById('wa-maestro-qr-cont').classList.add('hidden');
+            document.getElementById('msj-wa-maestro').innerText = '';
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=estado');
+                const data = await res.json();
+                if (!data.error) pintarEstadoWhatsappMaestro(data.conectado);
+            } catch (e) {}
+        }
+
+        function pintarEstadoWhatsappMaestro(conectado) {
+            document.getElementById('wa-maestro-desconectado').classList.toggle('hidden', conectado);
+            document.getElementById('wa-maestro-conectado').classList.toggle('hidden', !conectado);
+            if (conectado) document.getElementById('wa-maestro-qr-cont').classList.add('hidden');
+        }
+
+        async function iniciarConexionWhatsappMaestro() {
+            const btn = document.getElementById('btnConectarWaMaestro');
+            const msj = document.getElementById('msj-wa-maestro');
+            btn.disabled = true; btn.innerHTML = 'Generando QR...'; msj.innerText = '';
+
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=conectar', { method: 'POST' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                if (data.qr) {
+                    mostrarQrMaestro(data.qr);
+                } else if (data.esperando_webhook) {
+                    msj.innerText = 'Esperando el código QR de tu proveedor...';
+                    msj.className = 'text-xs font-bold text-center mt-3 text-slate-400';
+                    await esperarQrMaestroPorWebhook(data.cruda);
+                } else {
+                    throw new Error('No se pudo obtener el código QR. Intenta de nuevo.');
+                }
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-xs font-bold text-center mt-3 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="ph-bold ph-qr-code"></i> Conectar WhatsApp';
+            }
+        }
+
+        function mostrarQrMaestro(qr) {
+            const msj = document.getElementById('msj-wa-maestro');
+            document.getElementById('wa-maestro-qr-img').src = qr.startsWith('data:') || qr.startsWith('http') ? qr : 'data:image/png;base64,' + qr;
+            document.getElementById('wa-maestro-qr-cont').classList.remove('hidden');
+            msj.innerText = '';
+        }
+
+        async function esperarQrMaestroPorWebhook(crudaInicial) {
+            const msj = document.getElementById('msj-wa-maestro');
+            for (let intento = 0; intento < 10; intento++) {
+                await new Promise(r => setTimeout(r, 2000));
+                try {
+                    const res = await fetch('../api/whatsapp_maestro.php?accion=obtener_qr');
+                    const data = await res.json();
+                    if (data.ya_conectado) {
+                        msj.innerText = '¡Ya se conectó!'; msj.className = 'text-xs font-bold text-center mt-3 text-emerald-600';
+                        pintarEstadoWhatsappMaestro(true);
+                        return;
+                    }
+                    if (data.qr) {
+                        mostrarQrMaestro(data.qr);
+                        return;
+                    }
+                } catch (e) {}
+            }
+            msj.innerHTML = 'Tu proveedor de WhatsApp no respondió con el código QR. Intenta de nuevo.' +
+                (crudaInicial ? `<br><span class="text-slate-400 font-normal">Respuesta cruda: ${JSON.stringify(crudaInicial).substring(0, 200)}</span>` : '');
+            msj.className = 'text-xs font-bold text-center mt-3 text-amber-600';
+        }
+
+        async function verificarConexionWhatsappMaestro() {
+            const btn = document.getElementById('btnVerificarWaMaestro');
+            const msj = document.getElementById('msj-wa-maestro');
+            btn.disabled = true; btn.innerText = 'Verificando...';
+
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=verificar', { method: 'POST' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                if (data.conectado) {
+                    pintarEstadoWhatsappMaestro(true);
+                } else {
+                    msj.innerText = 'Todavía no detectamos la conexión. Escanea el QR e inténtalo de nuevo.';
+                    msj.className = 'text-xs font-bold text-center mt-3 text-amber-600';
+                }
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-xs font-bold text-center mt-3 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerText = 'Ya escaneé, verificar';
+            }
+        }
+
+        async function desconectarWhatsappMaestro() {
+            if (!confirm('¿Desconectar tu WhatsApp maestro?')) return;
+            try {
+                await fetch('../api/whatsapp_maestro.php?accion=desconectar', { method: 'POST' });
+                pintarEstadoWhatsappMaestro(false);
+            } catch (e) {}
+        }
+
+        async function reconectarWhatsappMaestro() {
+            const btn = document.getElementById('btnReconectarWaMaestro');
+            const msj = document.getElementById('msj-wa-maestro');
+            const txtOriginal = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = 'Reconectando...'; msj.innerText = '';
+
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=reconectar', { method: 'POST' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                msj.innerText = data.mensaje; msj.className = 'text-xs font-bold text-center mt-3 text-blue-600';
+                setTimeout(verificarConexionWhatsappMaestro, 3000);
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-xs font-bold text-center mt-3 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerHTML = txtOriginal;
+            }
+        }
+
+        async function reiniciarWhatsappMaestro() {
+            if (!confirm('¿Reiniciar tu WhatsApp? Se cerrará la sesión actual y vas a tener que escanear un QR nuevo (puede ser el mismo número).')) return;
+            const btn = document.getElementById('btnReiniciarWaMaestro');
+            const msj = document.getElementById('msj-wa-maestro');
+            const txtOriginal = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = 'Reiniciando...'; msj.innerText = '';
+
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=reiniciar', { method: 'POST' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                pintarEstadoWhatsappMaestro(false);
+                msj.innerText = data.mensaje; msj.className = 'text-xs font-bold text-center mt-3 text-amber-600';
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-xs font-bold text-center mt-3 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerHTML = txtOriginal;
+            }
+        }
+
+        async function cambiarNumeroWhatsappMaestro() {
+            if (!confirm('¿Cambiar de número? Esto borra por completo la conexión actual (no se puede deshacer) y tendrás que escanear el QR con el WhatsApp nuevo que quieras usar.')) return;
+            const btn = document.getElementById('btnCambiarNumeroWaMaestro');
+            const msj = document.getElementById('msj-wa-maestro');
+            const txtOriginal = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = 'Cambiando...'; msj.innerText = '';
+
+            try {
+                const res = await fetch('../api/whatsapp_maestro.php?accion=cambiar_numero', { method: 'POST' });
+                const data = await res.json();
+                if (data.error) throw new Error(data.mensaje);
+
+                pintarEstadoWhatsappMaestro(false);
+                msj.innerText = data.mensaje; msj.className = 'text-xs font-bold text-center mt-3 text-emerald-600';
+            } catch (error) {
+                msj.innerText = error.message; msj.className = 'text-xs font-bold text-center mt-3 text-red-500';
+            } finally {
+                btn.disabled = false; btn.innerHTML = txtOriginal;
+            }
+        }
+
+
+        async function guardarTaller() {
+            const btn = document.getElementById('btnGuardarTaller');
+            const msg = document.getElementById('mensaje-modal');
+            btn.disabled = true;
+            msg.style.color = '#1e1b4b';
+            msg.innerText = 'Validando tarjeta con Conekta...';
+
+            const [mm, aa] = (document.getElementById('reg-card-exp').value || '').split('/').map(s => s.trim());
+
+            Conekta.Token.create({
+                card: {
+                    number: document.getElementById('reg-card-number').value.replace(/\s/g, ''),
+                    name: document.getElementById('reg-card-name').value,
+                    exp_year: aa,
+                    exp_month: mm,
+                    cvc: document.getElementById('reg-card-cvc').value
+                }
+            }, async function (token) {
+                // Éxito: Conekta nos regresó un token, nunca vimos el número real de la tarjeta.
+                try {
+                    msg.innerText = 'Creando taller...';
+                    const res = await fetch('../api/crear_taller.php', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            nombre_taller: document.getElementById('reg-nombre-taller').value,
+                            admin_nombre: document.getElementById('reg-admin-nombre').value,
+                            admin_email: document.getElementById('reg-admin-email').value,
+                            admin_pass: document.getElementById('reg-admin-pass').value,
+                            plan_id: document.getElementById('reg-plan-id').value,
+                            token_id: token.id
+                        })
+                    });
+                    const data = await res.json();
+                    if (!data.error) { cargarTalleres(); cerrarModalTaller(); }
+                    else { msg.style.color = 'red'; msg.innerText = data.mensaje; }
+                } catch (err) {
+                    msg.style.color = 'red'; msg.innerText = 'Error de red al crear el taller.';
+                } finally {
+                    btn.disabled = false;
+                }
+            }, function (error) {
+                // Conekta rechazó los datos de la tarjeta (número inválido, etc.)
+                msg.style.color = 'red';
+                msg.innerText = error.message_to_purchaser || 'Tarjeta inválida.';
+                btn.disabled = false;
+            });
+        }
+
+        async function cambiarEstatus(idTaller, nuevoEstatus) {
+            if(!confirm(`¿${nuevoEstatus === 'Suspendido' ? 'Cortar' : 'Reactivar'} el servicio?`)) return;
+            try {
+                const res = await fetch('../api/suspender_taller.php', { method: 'POST', body: JSON.stringify({ taller_id: idTaller, nuevo_estatus: nuevoEstatus }) });
+                const data = await res.json();
+                if(!data.error) { cargarTalleres(); document.getElementById('modal-gestion').classList.add('hidden'); }
+            } catch(e) {}
+        }
+        
+        async function registrarPagoFinal() {
+            const btn = document.getElementById('btnGuardarPago');
+            const msj = document.getElementById('msj-pago');
+            btn.disabled = true; btn.innerText = "GUARDANDO...";
+            
+            const payload = {
+                taller_id: document.getElementById('pago-taller-id').value,
+                monto: document.getElementById('pago-monto').value,
+                metodo: document.getElementById('pago-metodo').value,
+                nueva_fecha: document.getElementById('pago-nueva-fecha').value
+            };
+
+            try {
+                const res = await fetch('../api/master_registrar_pago.php', { method: 'POST', body: JSON.stringify(payload) });
+                
+                // Leemos la respuesta del servidor como texto crudo primero
+                const text = await res.text(); 
+                
+                try {
+                    // Intentamos convertirlo a JSON
+                    const data = JSON.parse(text);
+                    if(!data.error) {
+                        cerrarModalPago();
+                        cargarFinanzas(); 
+                        cargarTalleres(); 
+                    } else { 
+                        msj.innerText = data.mensaje; 
+                        msj.style.color = "red"; 
+                    }
+                } catch(parseError) {
+                    // Si falla, significa que PHP arrojó un error fatal o el archivo no existe
+                    console.error("Respuesta del servidor:", text);
+                    msj.innerText = "Falla en servidor. Presiona F12 y revisa la pestaña 'Consola' para ver el error real."; 
+                    msj.style.color = "red";
+                }
+            } catch(e) { 
+                msj.innerText = "Error de red."; msj.style.color = "red"; 
+            }
+            finally { 
+                btn.disabled = false; btn.innerText = "GUARDAR PAGO"; 
+            }
+        }
+
+        let memoriaUsuariosGlobales = [];
+        const ROLES_LABEL = { super_admin: 'Super Admin', admin: 'Admin Taller', tecnico: 'Técnico', cliente: 'Cliente Final' };
+        const ROLES_COLOR = { super_admin: 'bg-amber-100 text-amber-800', admin: 'bg-indigo-100 text-indigo-800', tecnico: 'bg-blue-100 text-blue-800', cliente: 'bg-slate-200 text-slate-700' };
+
+        async function cargarUsuariosGlobales() {
+            const tbody = document.getElementById('tabla-usuarios-globales');
+            try {
+                const res = await fetch('../api/obtener_usuarios_global.php');
+                const data = await res.json();
+
+                if (data.error || !data.datos || data.datos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">No hay usuarios registrados.</td></tr>';
+                    document.getElementById('contador-usuarios').innerText = '';
+                    return;
+                }
+
+                memoriaUsuariosGlobales = data.datos;
+                document.getElementById('contador-usuarios').innerText = data.datos.length + ' usuarios';
+                pintarTablaUsuariosGlobales(data.datos);
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-400 font-bold">Error de red al cargar usuarios.</td></tr>';
+            }
+        }
+
+        function pintarTablaUsuariosGlobales(lista) {
+            const tbody = document.getElementById('tabla-usuarios-globales');
+            tbody.innerHTML = lista.map(u => {
+                const rolClase = ROLES_COLOR[u.rol] || 'bg-slate-100 text-slate-700';
+                const rolLabel = ROLES_LABEL[u.rol] || u.rol;
+                const badgeEstatus = (u.estatus === 'Activo')
+                    ? '<span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Activo</span>'
+                    : '<span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">' + (u.estatus || 'Inactivo') + '</span>';
+                return `
+                <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100">
+                    <td class="p-4 font-black text-slate-800">${u.nombre}</td>
+                    <td class="p-4 text-slate-500 text-xs">${u.email}</td>
+                    <td class="p-4 text-center"><span class="${rolClase} px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">${rolLabel}</span></td>
+                    <td class="p-4 text-slate-500 text-xs">${u.nombre_comercial || '—'}</td>
+                    <td class="p-4 text-center">${badgeEstatus}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filtrarUsuariosGlobales() {
+            const q = document.getElementById('buscador-usuarios').value.toLowerCase().trim();
+            if (!q) { pintarTablaUsuariosGlobales(memoriaUsuariosGlobales); return; }
+            const filtrados = memoriaUsuariosGlobales.filter(u =>
+                (u.nombre || '').toLowerCase().includes(q) ||
+                (u.email || '').toLowerCase().includes(q) ||
+                (u.nombre_comercial || '').toLowerCase().includes(q)
+            );
+            pintarTablaUsuariosGlobales(filtrados);
+        }
+    </script>
+</body>
+</html>

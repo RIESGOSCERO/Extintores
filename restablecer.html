@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restablecer contraseña</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-[2rem] shadow-2xl p-8">
+        <h2 class="text-xl font-black text-slate-900 mb-1">Nueva contraseña</h2>
+        <p class="text-xs text-slate-500 mb-6">Escribe tu nueva contraseña (mínimo 6 caracteres).</p>
+
+        <div class="space-y-4">
+            <input type="password" id="nueva-pass" placeholder="Nueva contraseña" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+            <input type="password" id="confirmar-pass" placeholder="Confirma la contraseña" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+            <p id="mensaje" class="text-xs font-bold text-center"></p>
+            <button onclick="guardarNuevaPassword()" id="btn-guardar" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl hover:bg-blue-900 transition-all">
+                GUARDAR CONTRASEÑA
+            </button>
+            <a href="index.html" class="block text-center text-xs font-bold text-slate-400 hover:text-slate-600 mt-2">Volver al inicio de sesión</a>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('token');
+        const mensaje = document.getElementById('mensaje');
+
+        if (!token) {
+            mensaje.innerText = "Enlace inválido. Solicita uno nuevo desde la pantalla de inicio de sesión.";
+            mensaje.style.color = "red";
+            document.getElementById('btn-guardar').disabled = true;
+        }
+
+        async function guardarNuevaPassword() {
+            const p1 = document.getElementById('nueva-pass').value;
+            const p2 = document.getElementById('confirmar-pass').value;
+
+            if (p1.length < 6) { mensaje.innerText = "Mínimo 6 caracteres."; mensaje.style.color = "red"; return; }
+            if (p1 !== p2) { mensaje.innerText = "Las contraseñas no coinciden."; mensaje.style.color = "red"; return; }
+
+            const btn = document.getElementById('btn-guardar');
+            btn.disabled = true;
+            mensaje.innerText = "Guardando...";
+            mensaje.style.color = "#1e3a8a";
+
+            try {
+                const res = await fetch('api/restablecer_password.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, password: p1 })
+                });
+                const data = await res.json();
+                mensaje.innerText = data.mensaje;
+                mensaje.style.color = data.error ? 'red' : '#10b981';
+                if (!data.error) {
+                    setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+                }
+            } catch (e) {
+                mensaje.innerText = "Error de red.";
+                mensaje.style.color = "red";
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
